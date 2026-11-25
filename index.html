@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0E1B24">
-<meta name="app-build" content="2026-11-18-plan6">
+<meta name="app-build" content="2026-11-25-medu4ch">
 <style>
 :root{
   --bg:#0E1B24; --surface:#142532; --surface2:#1A2F3E; --line:#243E4E; --line2:#2E4C5E;
@@ -667,7 +667,7 @@ let cUser=null;   // カード用DBにログインしている人
    ============================================================ */
 const START='2026-10-12', NEW_START='2026-11-17', EXAM='2027-01-19', KOSHIEN='2027-01-30';
 const QB_SUBJECTS=[["消化管",291,112],["肝胆膵",195,68],["循環器",378,131],["内分泌",298,116],["腎",186,87],["免疫",157,77],["血液",202,81],["感染症",239,123],["呼吸器",295,131],["神経",361,158],["中毒",63,30],["救急",136,85],["麻酔",32,10],["総論",147,75],["小児",423,184],["婦人",204,79],["産",337,107],["眼",151,73],["耳鼻",151,74],["整形",152,78],["精神",205,85],["皮膚",150,86],["泌尿器",150,65],["放射線",53,26],["公衆衛生",605,322],["必修",1418,754]];
-const MEDU4=[["腎",5,7],["内分泌",8,12],["血液",9,10],["免疫",5,7],["感染症",7,9],["呼吸器",9,12],["循環器",8,14],["消化管",6,9],["肝胆膵",5,8],["神経",12,15],["産婦人科",12,15],["小児",13,16],["小児外科",4,4],["整形",5,7],["眼",6,7],["耳鼻",6,7],["泌尿器",6,6],["精神",9,6],["皮膚",9,6],["放射線",3,3],["救急",5,7],["中毒麻酔",5,4],["公衆衛生",16,17]];
+const MEDU4=[["腎",5,7],["内分泌",8,12],["血液",9,10],["免疫",5,7],["感染症",7,9],["呼吸器",9,12],["循環器",8,14],["消化管",6,9],["肝胆膵",5,8],["神経",12,15],["産婦人科",12,15],["小児",13,16],["加齢老年学",4,4],["整形",5,7],["眼",6,7],["耳鼻",6,7],["泌尿器",6,6],["精神",9,6],["皮膚",9,6],["放射線",3,3],["救急",5,7],["中毒麻酔",5,4],["公衆衛生",16,17]];
 const MEDU4_TOTAL=MEDU4.reduce((a,r)=>a+r[1],0); /* chapter単位で〇 */
 /* 11/17朝のQBの残り（QBオンラインの画面から） */
 const QB_REM0={"消化管":0,"肝胆膵":27,"循環器":303,"内分泌":98,"腎":70,"免疫":80,"血液":0,"感染症":144,"呼吸器":113,"神経":79,"中毒":60,"救急":84,"麻酔":19,"総論":121,"小児":347,"婦人":182,"産":336,"眼":151,"耳鼻":150,"整形":143,"精神":9,"皮膚":142,"泌尿器":149,"放射線":53,"公衆衛生":587,"必修":1366};
@@ -740,6 +740,44 @@ function snNext(){
 }
 const snToday=d=>Object.values(snDone).filter(x=>x===d).length;
 const m4Count=()=>MEDU4.reduce((a,r)=>{let n=0;for(let i=1;i<=r[1];i++)if(m4Done[r[0]+'|'+i])n++;return a+n;},0);
+/* ---- medu4 映像（chapter単位・11/25〜1日1〜2chapter） ---- */
+const M4_START='2026-11-25', M4_PRE='2026-11-24'; /* 「これまでの分」は11/24の日付で入れる＝今日の数に入らない */
+const m4Key=(s,i)=>s+'|'+i;
+function m4DoneDates(){const out=[];MEDU4.forEach(r=>{for(let i=1;i<=r[1];i++){const d=m4Done[m4Key(r[0],i)];if(d)out.push(d);}});return out;}
+const m4DayCount=d=>m4DoneDates().filter(x=>x===d).length;
+const m4SubjDone=s=>{const r=MEDU4.find(x=>x[0]===s);let n=0;for(let i=1;i<=r[1];i++)if(m4Done[m4Key(s,i)])n++;return n;};
+const m4Next=s=>{const r=MEDU4.find(x=>x[0]===s);for(let i=1;i<=r[1];i++)if(!m4Done[m4Key(s,i)])return i;return 0;};
+const isOffDay=d=>{if(!hasSched())return false;const x=myDays[d];return !!(x&&(x.rest||!(+x.hours)));};
+let m4SetupMode=null; /* null＝自動（まだ1つも〇がなければ「これまでの分」を入れるモード） */
+const m4InSetup=()=>m4SetupMode!=null?m4SetupMode:m4Count()===0;
+/* 1日rate chapterずつ見たら、いつ見おわるか（休み・勉強できない日は0） */
+function m4Finish(rate,t){
+  let rem=MEDU4_TOTAL-m4Count();if(rem<=0)return null;
+  const td=m4DayCount(t);
+  for(let d=t,i=0;i<500;i++,d=addDays(d,1)){
+    if(!isOffDay(d))rem-=(d===t?Math.max(0,rate-td):rate);
+    if(rem<=0)return d;
+  }
+  return null;
+}
+/* 最低ペース（1日1chapter）なら、きのうまでに見ているはずの数 */
+function m4Expected(t){
+  let e=m4DoneDates().filter(x=>x<M4_START).length;
+  for(let d=M4_START;d<t;d=addDays(d,1))if(!isOffDay(d))e++;
+  return Math.min(MEDU4_TOTAL,e);
+}
+async function markM4(s,i,on,day){
+  const {error}=await (on?sbQ.from('medu4_done').upsert({user_id:qUser.id,subject:s,koma:i,done_on:day},{onConflict:'user_id,subject,koma'})
+                         :sbQ.from('medu4_done').delete().eq('user_id',qUser.id).eq('subject',s).eq('koma',i));
+  if(error){toast('保存できませんでした：'+error.message);return false;}
+  if(on)m4Done[m4Key(s,i)]=day;else delete m4Done[m4Key(s,i)];
+  renderHome();return true;
+}
+function openFold(id){
+  const b=$(id);b.style.display='block';
+  const btn=document.querySelector('[data-fold="'+id+'"]');if(btn)btn.textContent='とじる';
+  b.parentElement.scrollIntoView({behavior:'smooth',block:'start'});
+}
 
 /* ============================================================
    読み込み
@@ -889,10 +927,34 @@ function renderTodo(t){
     h+='<div class="task"><div class="tt"><span class="tag">本</span><div class="tname">'+esc(tr.name)+'<small>'+small+'</small></div><span class="tval'+(done?' done':'')+'">'+val+'</span></div>'+
       (cur<tr.total?'<div class="inrow"><input class="fld" type="number" inputmode="numeric" id="pg-'+id+'" placeholder="何ページまで読んだ？"><button class="tbtn fill" data-page="'+id+'">記録</button></div>':'')+'</div>';
   });
+  /* medu4（映像） */
+  if(m4Count()<MEDU4_TOTAL){
+    const rem=MEDU4_TOTAL-m4Count(),td=m4DayCount(t),off=isOffDay(t);
+    if(m4Count()===0){
+      h+='<div class="task"><div class="tt"><span class="tag">映像</span><div class="tname">medu4<small>はじめに、これまで見たchapterに〇をつけてください（今日の数には入りません）</small></div><button class="tbtn fill" data-m4open="1">入れる</button></div></div>';
+    }else{
+      const left=MEDU4.filter(r=>m4Next(r[0])).map(r=>r[0]);
+      const last=lsGet('m4.subj'),cur=left.includes(last)?last:left[0];
+      const small=(off?'今日は休み（見てもOK）':'今日の目安：1〜2chapter')+'・残り '+rem+'chapter';
+      h+='<div class="task"><div class="tt"><span class="tag">映像</span><div class="tname">medu4<small>'+small+'</small></div><span class="tval'+(td>=1?' done':'')+'">今日 '+td+(td>=2?' 🎉':'')+'</span></div>'+
+        '<div class="inrow"><select class="fld" id="m4Pick" style="padding-right:32px;">'+left.map(s=>{const r=MEDU4.find(x=>x[0]===s);return '<option value="'+esc(s)+'"'+(s===cur?' selected':'')+'>'+esc(s)+'　次は Ch'+m4Next(s)+'（'+m4SubjDone(s)+'/'+r[1]+'）</option>';}).join('')+'</select><button class="tbtn fill" data-m4plus="1">1つ見た</button></div></div>';
+    }
+  }
   $('todoCard').innerHTML=h;
   wrap.style.display=h?'':'none';
 }
+$('todoCard').addEventListener('change',e=>{if(e.target.id==='m4Pick')lsSet('m4.subj',e.target.value);});
 $('todoCard').addEventListener('click',async e=>{
+  if(e.target.closest('[data-m4open]')){openFold('m4Body');return;}
+  const mp=e.target.closest('[data-m4plus]');
+  if(mp){
+    const s=$('m4Pick')&&$('m4Pick').value;if(!s)return;
+    const i=m4Next(s);if(!i)return;
+    mp.disabled=true;lsSet('m4.subj',s);
+    const ok=await markM4(s,i,true,today());
+    if(ok)toast('medu4 '+s+' Ch'+i+' 見た ✓');else mp.disabled=false;
+    return;
+  }
   const pb=e.target.closest('[data-page]');
   if(pb){
     const id=pb.dataset.page,tr=TR(id),inp=$('pg-'+id),raw=inp.value,v=Math.round(+raw);
@@ -978,7 +1040,16 @@ function renderProgress(t){
     h+=pg(tr.name,small,done,tr.total,tr.unit,(t>tr.to&&done<tr.total)?null:exp,tr.kind==='page'?'kt':'');
   });
   if(!qUser){$('progCard').innerHTML=h+'<div class="hsub" style="margin-top:8px;">本やmedu4の進み具合は、ログインすると表示されます。</div>';return;}
-  h+='<div class="pg"><div class="ph"><span>② medu4</span><span>'+m4Count()+' / '+MEDU4_TOTAL+'chapter</span></div><div class="bar kt"><i style="width:'+Math.round(m4Count()/MEDU4_TOTAL*100)+'%"></i></div><div class="pn">予定には入れない。見たら下の「medu4」で〇</div></div>';
+  const md=m4Count(),mrem=MEDU4_TOTAL-md;let mn;
+  if(!md)mn='下の「② medu4」で、これまで見た分に〇をつけるとスタート';
+  else if(mrem<=0)mn='<b class="ahead">見おわり ✓</b>';
+  else{
+    const d=md-m4Expected(t),f2=m4Finish(2,t),f1=m4Finish(1,t);
+    const late=x=>x&&x>'2027-01-18'?' style="color:var(--qb)"':'';
+    mn='11/25から1日1〜2chapter・残り '+mrem+'・'+(d>=0?'<b class="ahead">1日1つのペース'+(d>0?'より +'+d:'どおり')+'</b>':'<b class="behind">1日1つのペースより '+(-d)+' おくれ</b>')+
+      '<br>このまま 1日2つなら <b'+late(f2)+'>'+(f2?fmt(f2):'—')+'</b>、1日1つなら <b'+late(f1)+'>'+(f1?fmt(f1):'—')+'</b> に見おわる';
+  }
+  h+='<div class="pg"><div class="ph"><span>② medu4（映像）</span><span>'+md+' / '+MEDU4_TOTAL+'chapter</span></div><div class="bar kt'+(md>=MEDU4_TOTAL?' done':'')+'"><i style="width:'+Math.round(md/MEDU4_TOTAL*100)+'%"></i></div><div class="pn">'+mn+'</div></div>';
   $('progCard').innerHTML=h;
 }
 
@@ -993,28 +1064,32 @@ function renderQbRem(){
     '<tr class="tot"><td>合計</td><td>'+rows.reduce((a,r)=>a+r.r0,0).toLocaleString()+'</td><td>'+rows.reduce((a,r)=>a+r.left,0).toLocaleString()+'</td></tr></table>';
 }
 
-/* ---- medu4 ---- */
+/* ---- medu4（chapterに〇） ---- */
 function renderM4(){
-  $('m4Sum').textContent=qUser&&!mineMsg?m4Count()+'/'+MEDU4_TOTAL+'chapter':'';
+  const done=m4Count();
+  $('m4Sum').textContent=qUser&&!mineMsg?done+'/'+MEDU4_TOTAL+'・残り'+(MEDU4_TOTAL-done):'';
   const body=$('m4Body');
   if(!qUser){body.innerHTML='<div class="empty">ログインすると〇をつけられます。</div>';return;}
-  body.innerHTML='<div class="hsub" style="margin-bottom:6px;">見たchapterの番号を押すと〇。もう一度押すと外れます。</div>'+MEDU4.map(r=>{
-    const [s,k]=r;let n=0;for(let i=1;i<=k;i++)if(m4Done[s+'|'+i])n++;
+  const head=m4InSetup()
+    ?'<div class="banner" style="margin-top:0;">これまでの分を入れるモード：今日より前に見たchapterに〇をつけてください。ここでつけた〇は「今日見た数」には入りません。<br>いま 見た '+done+'・残り '+(MEDU4_TOTAL-done)+'<button class="tbtn fill" data-m4setup="0" style="display:block;margin-top:8px;">入れおわった</button></div>'
+    :'<div class="hsub" style="margin-bottom:6px;line-height:1.6;">見たchapterの番号を押すと〇（今日の分として記録）。もう一度押すと外れます。 <span style="color:var(--kt);cursor:pointer;" data-m4setup="1">これまでの分を入れる・直す</span></div>';
+  body.innerHTML=head+MEDU4.map(r=>{
+    const [s,k]=r,n=m4SubjDone(s);
     return '<div class="mrowm"><div class="mh"><span>'+esc(s)+'</span><span class="'+(n===k?'full':'')+'">'+n+' / '+k+'</span></div><div class="kchips">'+
-      [...Array(k)].map((_,i)=>'<button class="kchip'+(m4Done[s+'|'+(i+1)]?' on':'')+'" data-m4="'+esc(s)+'|'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>';
+      [...Array(k)].map((_,i)=>'<button class="kchip'+(m4Done[m4Key(s,i+1)]?' on':'')+'" data-m4="'+esc(s)+'|'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>';
   }).join('');
 }
 $('m4Body').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-m4]');if(!b||!qUser)return;
+  if(!qUser)return;
+  const st=e.target.closest('[data-m4setup]');
+  if(st){m4SetupMode=st.dataset.m4setup==='1';renderHome();return;}
+  const b=e.target.closest('[data-m4]');if(!b)return;
+  const setup=m4InSetup();if(setup)m4SetupMode=true;
   const [s,k]=b.dataset.m4.split('|'),on=!m4Done[b.dataset.m4];
   b.disabled=true;
-  const q=on?sbQ.from('medu4_done').upsert({user_id:qUser.id,subject:s,koma:+k,done_on:today()},{onConflict:'user_id,subject,koma'})
-            :sbQ.from('medu4_done').delete().eq('user_id',qUser.id).eq('subject',s).eq('koma',+k);
-  const {error}=await q;
-  b.disabled=false;
-  if(error){toast('保存できませんでした：'+error.message);return;}
-  if(on)m4Done[b.dataset.m4]=today();else delete m4Done[b.dataset.m4];
-  renderM4();renderProgress(today());
+  const ok=await markM4(s,+k,on,setup?M4_PRE:today());
+  if(!ok)b.disabled=false;
+  else if(on&&!setup)toast('medu4 '+s+' Ch'+k+' 見た ✓');
 });
 
 /* ---- 予定（自分だけ） ---- */
@@ -1062,7 +1137,7 @@ $('dSave').onclick=async()=>{
 function renderPlan(){
   $('planBody').innerHTML='<ul class="plist2">'+
     '<li><b>QB①</b>：必修以外は12/31まで、必修は1/1〜1/18 <small>（その日の目標は、残りと予定から自動で計算）</small></li>'+
-    '<li><b>② medu4</b>：見たら〇。予定には入れない</li>'+
+    '<li><b>② medu4</b>（映像）：11/25から1日1〜2chapter <small>（「今日のやること」の［1つ見た］で記録）</small></li>'+
     '<li><b>③ 心電図の本</b>（220p）：12/7ごろまでにひととおり <small>（ゆるい目安）</small></li>'+
     '<li><b>JPTECの本</b>（266p）：12/4まで</li>'+
     '<li><b>週に1日は何もしない日</b></li>'+
@@ -1120,7 +1195,8 @@ function renderDayDetail(dm,t){
   const keys=Object.keys(bySub),x=hasSched()?myDays[d]:null;
   $('dayDetail').innerHTML='<h4>'+fmt(d)+'（'+wdOf(d)+'）　'+(dm[d]||0)+'問'+(g?'<span style="color:var(--soft);font-weight:600;"> / 目標 '+g+'</span>':'')+'</h4>'+
     (x&&(x.note||x.rest)?'<div class="hsub" style="margin-bottom:4px;">🔒 '+(x.rest?'何もしない日':'')+(x.rest&&x.note&&x.note!=='何もしない日'?'・':'')+(x.note!=='何もしない日'?esc(x.note):'')+'</div>':'')+
-    (keys.length?keys.map(k=>'<div class="trow"><span>'+esc(k)+'</span><b>'+bySub[k]+'問</b></div>').join(''):'<div class="empty">この日のQBの記録はありません</div>');
+    (keys.length?keys.map(k=>'<div class="trow"><span>'+esc(k)+'</span><b>'+bySub[k]+'問</b></div>').join(''):'<div class="empty">この日のQBの記録はありません</div>')+
+    (qUser&&d>=M4_START&&m4DayCount(d)?'<div class="trow"><span>📺 medu4（映像）</span><b>'+m4DayCount(d)+'chapter</b></div>':'');
 }
 $('calPrev').onclick=()=>{const i=CAL_MONTHS.indexOf(calMonth);if(i>0){calMonth=CAL_MONTHS[i-1];renderHome();}};
 $('calNext').onclick=()=>{const i=CAL_MONTHS.indexOf(calMonth);if(i<CAL_MONTHS.length-1){calMonth=CAL_MONTHS[i+1];renderHome();}};
