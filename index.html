@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0E1B24">
-<meta name="app-build" content="2026-11-25-medu4ch">
+<meta name="app-build" content="2026-11-27b-qb-medu4-oral">
 <style>
 :root{
   --bg:#0E1B24; --surface:#142532; --surface2:#1A2F3E; --line:#243E4E; --line2:#2E4C5E;
@@ -29,14 +29,16 @@ header{max-width:600px;margin:0 auto;padding:calc(env(safe-area-inset-top,0px) +
 .hdate{font-size:26px;font-weight:800;letter-spacing:.02em;}
 .hdate small{font-size:15px;color:var(--soft);margin-left:6px;font-weight:700;}
 .hsub{font-size:12px;color:var(--soft);}
+.hnote{font-size:12px;color:var(--kt);margin-top:2px;}
 .hbtns{display:flex;gap:6px;}
 .pillbtn{background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:7px 12px;font-size:12px;font-weight:700;white-space:nowrap;}
 main{max-width:600px;margin:0 auto;padding:4px 14px 14px;}
-.view{display:none;} .view.active{display:block;}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;}
 .sect{font-size:13px;color:var(--soft);font-weight:700;margin:20px 4px 9px;display:flex;justify-content:space-between;align-items:baseline;}
 .empty{font-size:13px;color:var(--soft);padding:6px 2px;line-height:1.7;}
 .banner{background:var(--qb-dim);border:1px solid rgba(247,196,76,.4);color:var(--qb);border-radius:12px;padding:9px 12px;font-size:12.5px;font-weight:700;margin:6px 0 10px;line-height:1.6;}
+.banner.err{background:var(--alert-dim);color:var(--alert);border-color:rgba(255,122,107,.45);}
+.goalb{background:var(--vid-dim);border:1px solid rgba(94,224,140,.45);color:var(--vid);border-radius:14px;padding:11px 14px;font-size:14px;font-weight:800;margin:6px 0 12px;line-height:1.6;}
 .errbar{display:none;background:var(--alert-dim);color:var(--alert);padding:10px 14px;font-size:12.5px;line-height:1.6;word-break:break-all;}
 .errbar.show{display:block;}
 .toast{position:fixed;top:calc(env(safe-area-inset-top,0px) + 12px);left:50%;transform:translate(-50%,-8px);background:var(--text);color:var(--bg);
@@ -53,29 +55,52 @@ input[type=date]{color-scheme:dark;}
 .btn.small{padding:10px;font-size:14px;}
 .btn[disabled]{opacity:.35;}
 
-/* ---------- ホーム：QB ---------- */
-.qbcard .qtop{display:flex;align-items:baseline;gap:8px;}
-.qbcard .qlab{font-size:15px;font-weight:800;color:var(--qb);}
-.qbcard .qnum{font-size:54px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
-.qbcard .qgoal{font-size:18px;color:var(--soft);font-weight:700;}
-.qbcard .qsub{font-size:12.5px;color:var(--soft);margin:4px 0 10px;}
+/* 今日のカード */
+.qtop{display:flex;align-items:baseline;gap:8px;}
+.qlab{font-size:15px;font-weight:800;color:var(--qb);}
+.qlab.m4{color:var(--kt);}
+.qnum{font-size:54px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
+.qgoal{font-size:18px;color:var(--soft);font-weight:700;}
+.qsub{font-size:12.5px;color:var(--soft);margin:4px 0 10px;line-height:1.6;}
+.qsub .behind{color:var(--qb);}
 .bar{height:8px;border-radius:8px;background:var(--line2);overflow:hidden;}
-.bar i{display:block;height:100%;background:var(--qb);border-radius:8px;transition:width .4s;}
+.bar i{display:block;height:100%;width:0;background:var(--qb);border-radius:8px;transition:width .4s;}
+.bar.kt i{background:var(--kt);}
 .bar.done i{background:var(--vid);}
-.qbcard .btn{margin-top:14px;}
+.plist{margin-top:12px;}
+.qbcard .btn{margin-top:12px;}
 .todaylist{margin-top:12px;}
 .trow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;}
 .trow button{background:none;border:1px solid var(--line2);color:var(--soft);border-radius:8px;padding:4px 10px;font-size:12px;font-weight:700;}
+.task{padding:10px 0;border-top:1px solid var(--line);}
+.task .tt{display:flex;align-items:center;gap:8px;}
+.task .tname{flex:1;min-width:0;font-size:14.5px;font-weight:800;line-height:1.45;}
+.task .tname small{display:block;font-size:12px;color:var(--soft);font-weight:500;margin-top:2px;line-height:1.55;}
+.task .tval{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.task .tval.done{color:var(--vid);}
+.tbtn{border:1px solid var(--kt);background:transparent;color:var(--kt);border-radius:9px;padding:8px 12px;font-size:13px;font-weight:800;white-space:nowrap;}
+.tbtn.fill{background:var(--kt);color:var(--kt-ink);}
+.tbtn.qbb{border-color:var(--qb);color:var(--qb);}
+.tbtn.ghost{border-color:var(--line2);color:var(--soft);}
+.tbtn[disabled]{opacity:.35;}
+.inrow{display:flex;gap:8px;margin-top:8px;}
+.inrow .fld{flex:1;margin:0;padding:9px 11px;font-size:14px;}
+.tip{font-size:11.5px;color:var(--soft);margin-top:10px;line-height:1.6;}
+
+/* 進み具合 */
+.pg{padding:11px 0;border-top:1px solid var(--line);}
+.pg:first-child{border-top:none;padding-top:0;}
+.pg:last-child{padding-bottom:0;}
+.pg .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:800;margin-bottom:6px;}
+.pg .ph span:last-child{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;}
+.pg .pn{font-size:12px;color:var(--soft);margin-top:5px;line-height:1.6;}
+b.ahead{color:var(--vid);} b.behind{color:var(--qb);}
+
+/* 統計・カレンダー */
 .stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px;}
 .stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:10px 4px;text-align:center;}
 .stat .k{font-size:11px;color:var(--soft);}
 .stat .v{font-size:22px;font-weight:800;margin-top:1px;font-variant-numeric:tabular-nums;}
-.bigbtn{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
-.bigbtn .t{font-size:17px;font-weight:800;color:var(--kt);}
-.bigbtn .s{font-size:12px;color:var(--soft);margin-top:2px;}
-.bigbtn .arrow{color:var(--soft);font-size:22px;}
-
-/* カレンダー */
 .calnav{display:flex;align-items:center;gap:8px;margin-bottom:10px;}
 .calnav button{width:42px;height:42px;border-radius:12px;border:1px solid var(--line);background:var(--surface2);font-size:16px;font-weight:700;}
 .calnav button[disabled]{opacity:.3;}
@@ -90,16 +115,21 @@ input[type=date]{color-scheme:dark;}
 .cell.ok{background:var(--vid-dim);border-color:rgba(94,224,140,.55);color:var(--vid);}
 .cell.part{background:var(--qb-dim);border-color:rgba(247,196,76,.5);color:var(--qb);}
 .cell.miss{background:var(--alert-dim);border-color:rgba(255,122,107,.45);color:var(--alert);}
+.cell.exam{border-color:var(--kt);color:var(--kt);}
 .cell.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text);}
 .cell.sel{outline:2px solid var(--kt);outline-offset:1px;}
 .legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--soft);margin-top:10px;}
 .legend i{display:inline-block;width:9px;height:9px;border-radius:3px;margin-right:4px;}
 .daydetail{margin-top:12px;border-top:1px solid var(--line);padding-top:10px;}
 .daydetail h4{margin:0 0 6px;font-size:14px;}
+.dplan{background:var(--surface2);border-radius:11px;padding:9px 11px;font-size:13px;line-height:1.65;margin-bottom:6px;}
+.dplan .dl{font-size:11.5px;color:var(--soft);font-weight:700;}
+.dnote{color:var(--vid);font-weight:700;font-size:12.5px;margin-top:3px;}
 
-/* データ一覧 */
+/* 折りたたみ */
 .fold{background:var(--surface);border:1px solid var(--line);border-radius:14px;overflow:hidden;margin-bottom:12px;}
 .fold h2{margin:0;padding:14px;font-size:14px;font-weight:700;display:flex;justify-content:space-between;align-items:center;}
+.fold h2 small{color:var(--soft);font-weight:600;margin-left:8px;}
 .fold h2 button{background:none;border:none;color:var(--soft);font-size:12.5px;font-weight:700;}
 .fold .fbody{padding:0 14px 14px;display:none;}
 .tl{font-size:12px;font-weight:700;color:var(--soft);margin:12px 0 5px;}
@@ -108,20 +138,59 @@ input[type=date]{color-scheme:dark;}
 .ref th:nth-child(n+2),.ref td:nth-child(n+2){text-align:right;font-variant-numeric:tabular-nums;}
 .ref td{padding:5px 6px;border-bottom:1px solid var(--line);}
 .ref .tot td{border-top:1px solid var(--line2);border-bottom:none;font-weight:800;color:var(--kt);}
+.ref .lag{color:var(--qb);font-weight:800;}
+.ref .fin{color:var(--vid);}
+
+/* 日々の計画 */
+.sched{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer;}
+.sched:first-child{border-top:none;}
+.sched .sd{width:66px;flex:none;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+.sched .sn{flex:1;min-width:0;font-size:12.5px;line-height:1.6;}
+.sched .sn .dnote{font-size:11.5px;}
+.sched .sh{font-size:12px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;}
+.sched .sh.ok{color:var(--vid);font-weight:800;}
+.sched .sh.ng{color:var(--qb);font-weight:800;}
+.sched.now{background:var(--qb-dim);border-radius:10px;}
+.sched.past{opacity:.6;}
+.sched.exam .sd,.sched.exam .sn{color:var(--kt);font-weight:800;}
+
+/* medu4 chapter */
+.mrowm{padding:10px 0;border-top:1px solid var(--line);}
+.mrowm:first-child{border-top:none;}
+.mrowm .mh{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;margin-bottom:6px;}
+.mrowm .mh small{color:var(--soft);font-weight:600;margin-left:6px;font-size:11.5px;}
+.mrowm .mh span:last-child{font-variant-numeric:tabular-nums;color:var(--soft);}
+.mrowm .mh span.full{color:var(--vid);}
+.kchips{display:flex;flex-wrap:wrap;gap:5px;}
+.kchip{min-width:34px;padding:6px 0;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--faint);font-size:12.5px;font-weight:800;}
+.kchip.on{background:var(--kt-dim);color:var(--kt);border-color:var(--kt);}
+.plist2{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.7;}
+.plist2 small{color:var(--soft);}
 
 /* モーダル */
 .modal{display:none;position:fixed;inset:0;background:rgba(5,12,17,.72);z-index:60;align-items:flex-end;justify-content:center;}
 .modal.show{display:flex;}
+.modal.mid{align-items:center;}
 .sheet{background:var(--surface);border:1px solid var(--line2);border-radius:20px 20px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));width:100%;max-width:600px;}
 .sheet.center{border-radius:20px;margin:20px;max-width:360px;}
-.modal.mid{align-items:center;}
 .sh-head{display:flex;justify-content:space-between;align-items:center;font-size:17px;font-weight:800;margin-bottom:12px;}
 .sh-head button{background:none;border:none;font-size:24px;color:var(--soft);}
 .chips{display:flex;gap:6px;margin-bottom:10px;}
 .chips button{flex:1;padding:9px 2px;border-radius:10px;border:1px solid var(--line2);background:transparent;color:var(--soft);font-size:13px;font-weight:800;}
 .msg{font-size:12.5px;color:var(--soft);margin-top:8px;line-height:1.6;min-height:14px;}
 .msg.err{color:var(--alert);}
+.subj-chips{display:flex;flex-wrap:wrap;gap:6px;}
+.subj-chip{min-height:36px;padding:6px 11px;border-radius:999px;border:1px solid var(--line2);background:var(--surface2);font-size:13px;font-weight:700;}
+.subj-chip small{color:var(--soft);margin-left:4px;font-weight:600;}
+.subj-chip.on{background:var(--qb-dim);border-color:var(--qb);color:var(--qb);}
 
+
+/* ---------- 口頭試問（元のまま） ---------- */
+.view{display:none;} .view.active{display:block;}
+.bigbtn{width:100%;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.bigbtn .t{font-size:17px;font-weight:800;color:var(--kt);}
+.bigbtn .s{font-size:12px;color:var(--soft);margin-top:2px;}
+.bigbtn .arrow{color:var(--soft);font-size:22px;}
 /* ---------- 口頭試問 ---------- */
 .back{background:none;border:none;color:var(--kt);font-size:14px;font-weight:800;padding:8px 2px;}
 .otitle{font-size:20px;font-weight:800;margin:2px 4px 10px;}
@@ -235,106 +304,11 @@ textarea.fld{min-height:100px;resize:vertical;}
 .prin-thumb img{max-width:120px;border-radius:8px;display:block;margin-top:6px;}
 .copybox{background:var(--bg);border:1px dashed var(--line2);border-radius:11px;padding:12px;padding-top:36px;font-size:12.5px;color:var(--soft);white-space:pre-wrap;line-height:1.6;position:relative;}
 .copybtn{position:absolute;top:8px;right:8px;background:var(--kt);color:var(--kt-ink);border:none;border-radius:8px;font-size:12px;font-weight:800;padding:5px 10px;}
-.urow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);}
-.urow:first-child{border-top:none;}
-.urow .un{width:22px;font-size:12px;color:var(--faint);font-weight:800;font-variant-numeric:tabular-nums;}
-.urow .ut{flex:1;min-width:0;font-size:14px;font-weight:700;}
-.urow .ut small{display:block;font-size:11.5px;color:var(--soft);font-weight:500;}
-.ucnt{font-size:12.5px;font-weight:800;color:var(--faint);min-width:48px;text-align:right;background:none;border:none;padding:6px 2px;}
-.ucnt.on{color:var(--vid);}
-.useen{border:1px solid var(--kt);background:transparent;color:var(--kt);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:800;}
-.useen:active{background:var(--kt);color:var(--kt-ink);}
-.plist{margin-top:12px;}
-.tp{display:flex;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line);font-size:14px;}
-.tp:first-child{border-top:none;}
-.tp .tl1{flex:1;min-width:0;font-weight:700;}
-.tp .tl1 small{display:block;font-size:11.5px;color:var(--soft);font-weight:500;}
-.tp .tn{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.tp .tn.done{color:var(--vid);}
-.tp .tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--soft);border:1px solid var(--line2);white-space:nowrap;}
-.pg{padding:11px 0;border-top:1px solid var(--line);}
-.pg:first-child{border-top:none;padding-top:0;}
-.pg:last-child{padding-bottom:0;}
-.pg .ph{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:14px;font-weight:800;margin-bottom:6px;}
-.pg .ph span:last-child{font-size:13px;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.pg .pn{font-size:12px;color:var(--soft);margin-top:5px;line-height:1.6;}
-.pn b.ahead{color:var(--vid);} .pn b.behind{color:var(--qb);}
-.bar.kt i{background:var(--kt);}
-.ecgrow{display:flex;gap:8px;margin-top:12px;}
-.ecgrow .fld{flex:1;margin:0;}
-.ecgrow .btn{width:auto;padding:0 18px;}
-.blk{display:flex;align-items:center;gap:10px;padding:8px 6px;border-top:1px solid var(--line);font-size:13.5px;}
-.blk .bd{width:78px;flex:none;color:var(--soft);font-size:12px;font-variant-numeric:tabular-nums;}
-.blk .bn{flex:1;min-width:0;font-weight:700;}
-.blk .bn small{display:block;font-size:11px;color:var(--soft);font-weight:500;}
-.blk .bc{font-size:12.5px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--soft);white-space:nowrap;}
-.blk.now{background:var(--qb-dim);border-radius:10px;}
-.blk.now .bn,.blk.now .bc{color:var(--qb);}
-.blk.fin .bc{color:var(--vid);}
-.cell.rest{border-style:dashed;}
 .pv{border:1px solid var(--line);border-radius:12px;padding:11px 12px;margin-top:8px;background:var(--surface2);}
 .pvq{font-size:14px;font-weight:700;} .pva{font-size:13.5px;color:var(--kt);margin-top:4px;}
 .pvx{float:right;color:var(--alert);font-size:12.5px;font-weight:700;cursor:pointer;}
-/* ---------- 11/17版で追加 ---------- */
-.hnote{font-size:12px;color:var(--kt);margin-top:2px;cursor:pointer;}
-.restb{background:var(--vid-dim);border:1px solid rgba(94,224,140,.45);color:var(--vid);border-radius:14px;padding:12px 14px;font-size:14px;font-weight:800;margin:6px 0 12px;line-height:1.6;}
-.restb small{display:block;font-size:12px;font-weight:600;opacity:.85;}
-.task{padding:11px 0;border-top:1px solid var(--line);}
-.task:first-child{border-top:none;padding-top:0;}
-.task:last-child{padding-bottom:0;}
-.task .tt{display:flex;align-items:center;gap:8px;}
-.task .tname{flex:1;min-width:0;font-size:14.5px;font-weight:800;line-height:1.45;}
-.task .tname small{display:block;font-size:12px;color:var(--soft);font-weight:500;margin-top:2px;line-height:1.55;}
-.task .tval{font-size:14px;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap;}
-.task .tval.done{color:var(--vid);}
-.task .tag{font-size:10.5px;font-weight:800;padding:2px 7px;border-radius:999px;background:var(--surface2);color:var(--soft);border:1px solid var(--line2);white-space:nowrap;align-self:flex-start;margin-top:2px;}
-.tbtn{border:1px solid var(--kt);background:transparent;color:var(--kt);border-radius:9px;padding:8px 13px;font-size:13px;font-weight:800;white-space:nowrap;}
-.tbtn.fill{background:var(--kt);color:var(--kt-ink);}
-.tbtn.ok{border-color:var(--vid);color:var(--vid);}
-.tbtn.ghost{border-color:var(--line2);color:var(--soft);}
-.tbtn[disabled]{opacity:.35;}
-.inrow{display:flex;gap:8px;margin-top:8px;}
-.inrow .fld{flex:1;margin:0;padding:9px 11px;}
-.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;}
-.wchip{border-radius:11px;border:1px solid var(--line2);background:var(--surface2);padding:7px 0;display:flex;flex-direction:column;align-items:center;gap:1px;font-weight:800;color:var(--soft);}
-.wchip b{font-size:12px;}
-.wchip span{font-size:11px;font-weight:600;}
-.wchip.on{background:var(--vid-dim);border-color:var(--vid);color:var(--vid);}
-.wchip.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text);}
-.wchip.zero{border-style:dashed;}
-.wchip[disabled]{opacity:.35;}
-.cnt{display:flex;align-items:center;gap:6px;}
-.cnt button{width:34px;height:32px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--text);font-size:16px;font-weight:800;}
-.snrow{display:flex;align-items:center;gap:8px;padding:9px 0;border-top:1px solid var(--line);}
-.snrow:first-child{border-top:none;}
-.snrow .sno{width:30px;flex:none;font-size:11.5px;color:var(--faint);font-weight:800;font-variant-numeric:tabular-nums;}
-.snrow .snn{flex:1;min-width:0;font-size:13.5px;font-weight:800;}
-.snrow .snn small{display:block;font-size:11px;color:var(--soft);font-weight:500;}
-.snrow.next{background:var(--kt-dim);border-radius:10px;padding-left:6px;padding-right:6px;}
-.sst{display:flex;gap:4px;}
-.sst button{font-size:11px;font-weight:800;padding:5px 7px;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--faint);}
-.sst button.on{background:var(--vid-dim);color:var(--vid);border-color:var(--vid);}
-.mrowm{padding:10px 0;border-top:1px solid var(--line);}
-.mrowm:first-child{border-top:none;}
-.mrowm .mh{display:flex;justify-content:space-between;font-size:13.5px;font-weight:800;margin-bottom:6px;}
-.mrowm .mh span:last-child{font-variant-numeric:tabular-nums;color:var(--soft);}
-.mrowm .mh span.full{color:var(--vid);}
-.kchips{display:flex;flex-wrap:wrap;gap:5px;}
-.kchip{min-width:34px;padding:6px 0;border-radius:8px;border:1px solid var(--line2);background:transparent;color:var(--faint);font-size:12.5px;font-weight:800;}
-.kchip.on{background:var(--kt-dim);color:var(--kt);border-color:var(--kt);}
-.sched{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer;}
-.sched:first-child{border-top:none;}
-.sched .sd{width:70px;flex:none;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;}
-.sched .sn{flex:1;min-width:0;font-size:13px;line-height:1.55;}
-.sched .sh{font-size:12px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;}
-.sched.rest .sh{color:var(--vid);font-weight:800;}
-.sched.now{background:var(--qb-dim);border-radius:10px;}
-.plist2 li{margin:4px 0;}
-.plist2{margin:6px 0 0;padding-left:18px;font-size:13px;line-height:1.65;color:var(--text);}
-.plist2 small{color:var(--soft);}
-.hchips{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:8px;}
-.hchips button{flex:1;min-width:40px;padding:8px 0;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--soft);font-size:13px;font-weight:800;}
-.hchips button.on{background:var(--kt);border-color:var(--kt);color:var(--kt-ink);}
+#recPick .subj-chip.on{background:var(--qb-dim);border-color:var(--qb);color:var(--qb);}
+.bigbtn{margin-top:4px;}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
 </style>
@@ -355,32 +329,30 @@ textarea.fld{min-height:100px;resize:vertical;}
 <div class="errbar" id="errbar"></div>
 
 <main>
-
-<!-- ================= ホーム ================= -->
 <div class="view active" id="view-home">
   <div id="viewerBanner" class="banner" style="display:none;"></div>
-  <div id="mineErr" class="banner" style="display:none;background:var(--alert-dim);color:var(--alert);border-color:rgba(255,122,107,.45);"></div>
-  <div id="restBanner" class="restb" style="display:none;"></div>
+  <div id="mineErr" class="banner err" style="display:none;"></div>
+  <div id="goalBanner" class="goalb" style="display:none;"></div>
 
+  <!-- 今日のQB -->
   <div class="card qbcard">
     <div class="qtop"><span class="qlab">今日のQB</span><span class="qnum" id="qToday">0</span><span class="qgoal" id="qGoal">/ 0問</span></div>
     <div class="qsub" id="qSub"></div>
-    <div class="bar" id="qBar"><i style="width:0"></i></div>
+    <div class="bar" id="qBar"><i></i></div>
+    <div class="plist" id="qPlan"></div>
     <button class="btn qb" id="openRec">記録する</button>
     <div class="todaylist" id="todayList"></div>
   </div>
 
-  <div id="todoWrap">
-    <div class="sect"><span>今日のやること</span><span id="todoNote"></span></div>
-    <div class="card" id="todoCard"></div>
+  <!-- 今日のmedu4 -->
+  <div class="card" id="m4Card">
+    <div class="qtop"><span class="qlab m4">今日のmedu4</span><span class="qnum" id="mToday">0</span><span class="qgoal" id="mGoal"></span></div>
+    <div class="qsub" id="mSub"></div>
+    <div class="bar kt" id="mBar"><i></i></div>
+    <div class="plist" id="mPlan"></div>
   </div>
 
-  <div id="weekWrap">
-    <div class="sect"><span>今週の「何もしない日」</span><span id="weekRange"></span></div>
-    <div class="card" id="weekCard"></div>
-  </div>
-
-  <div class="sect"><span>締め切りまでの進み具合</span></div>
+  <div class="sect"><span>計画との比較</span></div>
   <div class="card" id="progCard"></div>
 
   <button class="bigbtn" id="openOral">
@@ -388,20 +360,19 @@ textarea.fld{min-height:100px;resize:vertical;}
     <span class="arrow">›</span>
   </button>
 
+  <div class="fold">
+    <h2><span>日々の計画（〜1/19）</span><button data-fold="planBody">ひらく</button></h2>
+    <div class="fbody" id="planBody"></div>
+  </div>
 
   <div class="fold">
-    <h2><span>QB① 科目ごとの残り</span><button data-fold="qbRemBody">ひらく</button></h2>
+    <h2><span>QB 科目ごとの残り<small id="qbSum"></small></span><button data-fold="qbRemBody">ひらく</button></h2>
     <div class="fbody" id="qbRemBody"></div>
   </div>
 
   <div class="fold">
-    <h2><span>② medu4（見たら〇）<small id="m4Sum" style="color:var(--soft);font-weight:600;margin-left:8px;"></small></span><button data-fold="m4Body">ひらく</button></h2>
+    <h2><span>medu4（見たら〇）<small id="m4Sum"></small></span><button data-fold="m4Body">ひらく</button></h2>
     <div class="fbody" id="m4Body"></div>
-  </div>
-
-  <div class="fold">
-    <h2><span>究極MAP<small id="umapSum" style="color:var(--soft);font-weight:600;margin-left:8px;"></small></span><button data-fold="umapBody">ひらく</button></h2>
-    <div class="fbody" id="umapBody"></div>
   </div>
 
   <div class="sect"><span>QBの毎日の記録（10/12〜）</span></div>
@@ -417,14 +388,9 @@ textarea.fld{min-height:100px;resize:vertical;}
     <div class="daydetail" id="dayDetail"></div>
   </div>
 
-  <div class="fold" id="schedFold" style="display:none;">
-    <h2><span>🔒 予定（自分だけ見えます）</span><button data-fold="schedBody">ひらく</button></h2>
-    <div class="fbody" id="schedBody"></div>
-  </div>
-
   <div class="fold">
-    <h2><span>勉強計画（教材と締め切り）</span><button data-fold="planBody">ひらく</button></h2>
-    <div class="fbody" id="planBody"></div>
+    <h2><span>勉強計画のきまり</span><button data-fold="rulesBody">ひらく</button></h2>
+    <div class="fbody" id="rulesBody"></div>
   </div>
 
   <div class="fold">
@@ -433,7 +399,6 @@ textarea.fld{min-height:100px;resize:vertical;}
   </div>
   <div class="hsub" id="buildLine" style="text-align:center;margin-top:10px;"></div>
 </div>
-
 
 <!-- ================= 口頭試問 ================= -->
 <div class="view" id="view-oral">
@@ -581,7 +546,7 @@ A: 答え
     <input class="fld" type="number" inputmode="numeric" id="recNum" placeholder="何問？">
     <div class="chips" id="recQuick"><button data-n="10">+10</button><button data-n="20">+20</button><button data-n="50">+50</button><button data-n="100">100</button></div>
     <input class="fld" type="date" id="recDate">
-    <div class="hsub" style="margin:-4px 2px 10px;" id="recDateNote">入れ忘れた日は、日付を変えると、その日の記録になります。</div>
+    <div class="hsub" style="margin:-4px 2px 10px;">入れ忘れた日は、日付を変えると、その日の記録になります。</div>
     <button class="btn qb" id="recGo">記録する</button>
     <div class="msg" id="recMsg"></div>
   </div>
@@ -601,24 +566,6 @@ A: 答え
 </div>
 <div class="toast" id="toast"></div>
 
-<!-- 予定を書くモーダル（自分だけ） -->
-<div class="modal" id="dayModal">
-  <div class="sheet">
-    <div class="sh-head"><span>🔒 予定を書く</span><button id="dayClose" aria-label="閉じる">×</button></div>
-    <label class="l" style="margin-top:0;">日付</label>
-    <input class="fld" type="date" id="dDay">
-    <label class="l">この日に勉強に使えそうな時間（計画の配分に使います）</label>
-    <div class="hchips" id="dHourChips"><button data-h="0">0</button><button data-h="1.5">1.5</button><button data-h="2">2</button><button data-h="3">3</button><button data-h="4.5">4.5</button><button data-h="6">6</button><button data-h="8">8</button></div>
-    <input class="fld" type="number" inputmode="decimal" step="0.5" min="0" max="16" id="dHours" placeholder="時間">
-    <label class="pick-chk" style="margin:0 2px 10px;"><input type="checkbox" id="dRest"> 何もしない日にする</label>
-    <label class="l" style="margin-top:4px;">予定のメモ（自分だけ見えます）</label>
-    <textarea class="fld" id="dNote" style="min-height:70px;" placeholder="例：放射線科実習・エコー部"></textarea>
-    <button class="btn kt" id="dSave">保存する</button>
-    <div class="msg" id="dMsg"></div>
-  </div>
-</div>
-
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 /* ============================================================
@@ -636,17 +583,20 @@ const fmt=s=>{const[,m,d]=s.split('-');return (+m)+'/'+(+d);};
 const WD='日月火水木金土';
 const wdOf=s=>WD[new Date(s+'T00:00:00').getDay()];
 const daysBetween=(a,b)=>Math.round((new Date(b+'T00:00:00')-new Date(a+'T00:00:00'))/86400000);
+const END='9999-12-31';
 function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2000);}
 function showErr(where,e){
   const b=$('errbar');const msg=(e&&(e.message||e.error_description||e.msg))||String(e);
-  b.innerHTML='<b>⚠️ '+esc(where)+'</b>'+esc(msg)+' <button onclick="location.reload()" style="margin-left:6px;background:none;border:1px solid var(--alert);color:var(--alert);border-radius:8px;padding:3px 9px;font-size:12px;">再読み込み</button>';
+  b.innerHTML='<b>⚠️ '+esc(where)+'</b> '+esc(msg)+' <button onclick="location.reload()" style="margin-left:6px;background:none;border:1px solid var(--alert);color:var(--alert);border-radius:8px;padding:3px 9px;font-size:12px;">再読み込み</button>';
   b.classList.add('show');console.error(where,e);
 }
 window.addEventListener('error',e=>showErr('画面表示',e.error||e.message));
 window.addEventListener('unhandledrejection',e=>showErr('通信',e.reason));
 function withTimeout(p,ms,label){return Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error(label+'が'+ms/1000+'秒たっても応答なし')),ms))]);}
+function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
 
-/* ---- Supabase：記録用(QB)とカード用の2つ ---- */
+/* ---- Supabase：記録用（QB・medu4）と口頭試問カード用の2つ ---- */
 const Q_URL='https://zowzowjfzwzxomxkwtxc.supabase.co';
 const Q_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inpvd3pvd2pmend6eG9teGt3dHhjIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczMjg4MjAsImV4cCI6MjEwMjkwNDgyMH0.cRTTymBqU6ikOVwMU_5yi1CsbTGQKt6UDBJYXay5c9Y';
 const C_URL='https://fxcfzrtcagkkhtqgzubg.supabase.co';
@@ -657,133 +607,162 @@ try{
   sbQ=supabase.createClient(Q_URL,Q_KEY,{auth:{persistSession:true,autoRefreshToken:true,storage:window.localStorage}});
   sbC=supabase.createClient(C_URL,C_KEY);
 }catch(e){showErr('接続',e);}
-let qUser=null;   // QB用DBにログインしている人
-let cUser=null;   // カード用DBにログインしている人
+let qUser=null;   // QB・medu4用DBにログインしている人
+let cUser=null;   // 口頭試問カード用DBにログインしている人
 
 /* ============================================================
-   計画（11/17〜）
-   ・予定（何時に何があるか）は Supabase の my_days にだけ入っていて、ログインした本人しか読めない
-   ・このファイルに書いてあるのは「教材と締め切り」だけ（見られてもOKな勉強計画）
+   教材
    ============================================================ */
-const START='2026-10-12', NEW_START='2026-11-17', EXAM='2027-01-19', KOSHIEN='2027-01-30';
+const START='2026-10-12', PLAN_START='2026-11-27', PLAN_END='2027-01-18', EXAM='2027-01-19';
 const QB_SUBJECTS=[["消化管",291,112],["肝胆膵",195,68],["循環器",378,131],["内分泌",298,116],["腎",186,87],["免疫",157,77],["血液",202,81],["感染症",239,123],["呼吸器",295,131],["神経",361,158],["中毒",63,30],["救急",136,85],["麻酔",32,10],["総論",147,75],["小児",423,184],["婦人",204,79],["産",337,107],["眼",151,73],["耳鼻",151,74],["整形",152,78],["精神",205,85],["皮膚",150,86],["泌尿器",150,65],["放射線",53,26],["公衆衛生",605,322],["必修",1418,754]];
 const MEDU4=[["腎",5,7],["内分泌",8,12],["血液",9,10],["免疫",5,7],["感染症",7,9],["呼吸器",9,12],["循環器",8,14],["消化管",6,9],["肝胆膵",5,8],["神経",12,15],["産婦人科",12,15],["小児",13,16],["加齢老年学",4,4],["整形",5,7],["眼",6,7],["耳鼻",6,7],["泌尿器",6,6],["精神",9,6],["皮膚",9,6],["放射線",3,3],["救急",5,7],["中毒麻酔",5,4],["公衆衛生",16,17]];
-const MEDU4_TOTAL=MEDU4.reduce((a,r)=>a+r[1],0); /* chapter単位で〇 */
-/* 11/17朝のQBの残り（QBオンラインの画面から） */
-const QB_REM0={"消化管":0,"肝胆膵":27,"循環器":303,"内分泌":98,"腎":70,"免疫":80,"血液":0,"感染症":144,"呼吸器":113,"神経":79,"中毒":60,"救急":84,"麻酔":19,"総論":121,"小児":347,"婦人":182,"産":336,"眼":151,"耳鼻":150,"整形":143,"精神":9,"皮膚":142,"泌尿器":149,"放射線":53,"公衆衛生":587,"必修":1366};
-const NON_HISSU=QB_SUBJECTS.map(s=>s[0]).filter(s=>s!=='必修');
-const TRACKS=[
-  {id:'qb',kind:'qb',name:'QB①（必修以外）',subj:NON_HISSU,from:NEW_START,to:'2026-12-31',unit:'問'},
-  {id:'hissu',kind:'qb',name:'QB① 必修',subj:['必修'],from:'2027-01-01',to:'2027-01-18',unit:'問'},
-  {id:'jptec',kind:'page',name:'JPTECの本',total:266,from:null,to:'2026-12-04',unit:'p'},
-  {id:'ecg',kind:'page',name:'③ 心電図の本',total:220,from:NEW_START,to:'2026-12-06',unit:'p',soft:true}
-];
-TRACKS.forEach(t=>{if(t.kind==='qb')t.total=t.subj.reduce((a,s)=>a+(QB_REM0[s]||0),0);});
-const TR=id=>TRACKS.find(t=>t.id===id);
-/* ⑤ 攻めNIGHTプリント */
-const SN=["","胸痛","下痢","腹痛","便秘","発熱①","発熱②","リンパ節腫脹①","リンパ節腫脹②","浮腫","血痰・喀血","動悸","頭痛①","頭痛②","めまい","悪心・嘔吐","全身倦怠感","意識障害","失神","下血＋腹痛","吐血","関節痛","腰・背部痛","乏尿","血尿","体重減少","体重増加","筋力低下","けいれん","呼吸困難①","呼吸困難②","黄疸","腹部膨満","食思不振","嚥下困難","歩行障害","感覚障害","不安・抑うつ","認知障害","咳嗽","尿失禁","発疹","月経異常"];
-const SN_N=42;
-const SN_STEPS=['聞く','やってみる','広げる'];
-const SN_HINT=['動画を見ながら左ページ（トーク）を読む','右ページの症例で、問診→身体診察→鑑別→プレゼンを自分で言ってみる','④内科外来マニュアル・⑥オスキー対策ノートの同じ症候を開いて、元のQB問題を解く（余力があればエコーをメモ）'];
-const SN_DEFAULT=(()=>{const first=[1,11,9,18,29,30];const r=first.slice();for(let i=1;i<=SN_N;i++)if(!first.includes(i))r.push(i);return r;})();
+const MEDU4_TOTAL=MEDU4.reduce((a,r)=>a+r[1],0);
+const m4Name=s=>s==='小児'?'小児科':s;
 
-let qbRows=[], qbMsg='';
-let myDays={}, progRows=[], snDone={}, m4Done={}, settings={}, mineMsg='';
-let snOrder=SN_DEFAULT.slice();
-let calMonth=null, selDay=null;
-const hasSched=()=>!!qUser&&Object.keys(myDays).length>0;
+/* ============================================================
+   日々の計画（11/27〜1/18）
+   m：medu4本編 [科目, chapter数, 決まったCh, Chの中身]（公衆衛生は別に「夜のセット」）
+   q：QB [科目, 問題数, 表示名]
+   ============================================================ */
+const PLAN={};
+function day(d,m,q,note){PLAN[d]={m,q,note:note||''};}
+const KO=16; /* 公衆衛生は毎晩16問 */
+day('2026-11-27',[['小児',1,4,'腎']],[['公衆衛生',KO]]);
+day('2026-11-28',[['産婦人科',2]],[['小児',4,'小児・腎'],['小児',28,'小児・成長発達'],['循環器',60],['公衆衛生',KO]]);
+day('2026-11-29',[['産婦人科',3]],[['産',68],['循環器',30],['公衆衛生',KO]],'産婦人科の本編 完了');
+day('2026-11-30',[['内分泌',3]],[['産',67],['循環器',30],['公衆衛生',KO]],'内分泌の本編 完了');
+day('2026-12-01',[['血液',2]],[['産',67],['循環器',30],['公衆衛生',KO]]);
+day('2026-12-02',[['血液',1],['呼吸器',1]],[['産',67],['循環器',30],['公衆衛生',KO]],'血液・呼吸器の本編 完了');
+day('2026-12-03',[['小児',1,7,'免疫']],[['産',68],['循環器',30],['公衆衛生',KO]],'産のQB 完了');
+day('2026-12-04',[],[['婦人',61],['小児',11,'小児・免疫'],['循環器',30],['公衆衛生',KO]]);
+day('2026-12-05',[['小児',1,10,'循環器']],[['婦人',61],['循環器',30],['公衆衛生',KO]]);
+day('2026-12-06',[],[['婦人',60],['循環器',33],['公衆衛生',KO]],'循環器のQB 完了（12/7より前に）・婦人のQB 完了');
+day('2026-12-07',[['精神',2]],[['公衆衛生',KO]]);
+day('2026-12-08',[['精神',2]],[['小児',29,'小児・成長発達'],['公衆衛生',KO]]);
+day('2026-12-09',[['精神',2]],[['精神',9],['内分泌',49],['公衆衛生',KO]],'精神の本編 完了');
+day('2026-12-10',[['小児',1,11,'消化管'],['救急',1]],[['内分泌',49],['公衆衛生',KO]]);
+day('2026-12-11',[['救急',2]],[['小児',42,'小児・消化管'],['公衆衛生',KO]],'救急の本編 完了');
+day('2026-12-12',[['小児',1,12,'肝胆膵'],['神経',1]],[['救急',84],['肝胆膵',20],['公衆衛生',KO]]);
+day('2026-12-13',[['小児',1,5,'内分泌代謝'],['神経',1]],[['皮膚',40],['呼吸器',56],['公衆衛生',KO]],'神経の本編 完了');
+day('2026-12-14',[],[['小児',54,'小児・内分泌代謝'],['皮膚',40],['公衆衛生',KO]]);
+day('2026-12-15',[['小児',1,6,'血液'],['眼',1]],[['中毒',60],['肝胆膵',7],['公衆衛生',KO]]);
+day('2026-12-16',[['眼',2]],[['小児',15,'小児・血液'],['麻酔',19],['放射線',33],['呼吸器',37],['公衆衛生',KO]]);
+day('2026-12-17',[['眼',2]],[['腎',35],['呼吸器',20],['公衆衛生',KO]]);
+day('2026-12-18',[['小児',1,9,'呼吸器'],['眼',1]],[['腎',35],['小児',34,'小児・循環器'],['公衆衛生',KO]],'眼の本編 完了');
+day('2026-12-19',[['耳鼻',2]],[['小児',13,'小児・呼吸器'],['眼',50],['神経',41],['公衆衛生',KO]]);
+day('2026-12-20',[['耳鼻',2]],[['眼',50],['神経',38],['公衆衛生',KO]]);
+day('2026-12-21',[],[['公衆衛生',KO]]);
+day('2026-12-22',[],[['公衆衛生',KO]]);
+day('2026-12-23',[],[['公衆衛生',KO]]);
+day('2026-12-24',[['小児',1,13,'神経'],['耳鼻',1]],[['眼',51],['総論',53],['公衆衛生',KO]],'耳鼻の本編 完了');
+day('2026-12-25',[['整形',2]],[['小児',30,'小児・神経'],['総論',68],['公衆衛生',KO]]);
+day('2026-12-26',[['小児',1,2,'総論2'],['整形',1]],[['耳鼻',50],['泌尿器',54],['公衆衛生',KO]]);
+day('2026-12-27',[['小児',1,3,'総論3'],['整形',1]],[['耳鼻',50],['泌尿器',54],['公衆衛生',KO]]);
+day('2026-12-28',[['感染症',1],['整形',1]],[['耳鼻',50],['小児',11,'小児・肝胆膵'],['小児',19,'小児・120回問題'],['泌尿器',24],['公衆衛生',KO]],'整形の本編 完了');
+day('2026-12-29',[['感染症',1],['泌尿器',1]],[['小児',55,'小児・新生児乳幼児'],['泌尿器',17],['公衆衛生',KO]]);
+day('2026-12-30',[['感染症',1],['泌尿器',1]],[['小児',36,'小児・先天異常'],['整形',47],['公衆衛生',KO]]);
+day('2026-12-31',[['感染症',1],['泌尿器',1]],[['整形',48],['公衆衛生',KO]]);
+day('2027-01-01',[['泌尿器',1],['小児',1,8,'感染症']],[['整形',48],['公衆衛生',KO]],'泌尿器の本編 完了');
+day('2027-01-02',[['加齢老年学',2]],[['感染症',62],['公衆衛生',11]],'公衆衛生の本編・QB 完了');
+day('2027-01-03',[['加齢老年学',2]],[['感染症',62],['小児',42,'小児・感染症']],'加齢老年学の本編 完了＝medu4 ぜんぶ完了 🎉・必修以外のQB ぜんぶ完了');
+for(let d='2027-01-04';d<='2027-01-17';d=addDays(d,1))day(d,[],[['必修',91]]);
+day('2027-01-18',[],[['必修',92]],'必修 完了＝QB全6,979問の一周 完了 🎉');
+const PLAN_DAYS=Object.keys(PLAN).sort();
+/* 公衆衛生は毎晩セット：medu4 約20分（1.5倍速）＋QB16問。medu4も1/2で見おわる */
+const KO_M4='公衆衛生', KO_TO='2027-01-02';
+const KO_NIGHTS=daysBetween(PLAN_START,KO_TO)+1;
+const isKoNight=d=>d>=PLAN_START&&d<=KO_TO;
 
-/* ---- 予定から「その日に使える時間」 ---- */
-const capOf=d=>{const x=myDays[d];return x?(x.rest?0:(+x.hours||0)):0;};
-function capSum(a,b){let s=0;for(let d=a;d<=b;d=addDays(d,1))s+=capOf(d);return s;}
+const qbGoal=d=>{const p=PLAN[d];return p?p.q.reduce((a,x)=>a+x[1],0):0;};
+const m4Goal=d=>{const p=PLAN[d];return p?p.m.reduce((a,x)=>a+x[1],0):0;};
+const mText=it=>it[2]?'小児科 Ch'+it[2]+'（'+it[3]+'）':m4Name(it[0])+' '+it[1]+'ch';
+const qText=it=>(it[2]||it[0])+' '+it[1]+'問';
+/* 📺の行（夜の公衆衛生セットも足す） */
+const mLine=(p,d)=>{const a=p.m.map(mText);if(isKoNight(d))a.push('🌙公衆衛生 約20分');return a.length?esc(a.join('・')):'<span style="color:var(--faint)">本編なし</span>';};
 
-/* ---- 進み具合 ---- */
-function qbDoneSubj(s,before){let n=0;qbRows.forEach(r=>{if(r.subject===s&&r.day>=NEW_START&&r.day<before)n+=r.count;});return Math.min(n,QB_REM0[s]||0);}
-function pageAt(item,before){let v=0;progRows.forEach(r=>{if(r.item===item&&r.day<before)v=r.value;});return v;}
-function trackDone(t,before){
-  before=before||'9999-12-31';
-  if(t.kind==='qb')return t.subj.reduce((a,s)=>a+qbDoneSubj(s,before),0);
-  return Math.min(t.total,pageAt(t.id,before));
+/* 11/27時点のQBの残り（計画の合計から。小児はカテゴリ総数で配分しているので実際は76問少ない＝347問） */
+const QB_BASE={};
+PLAN_DAYS.forEach(d=>PLAN[d].q.forEach(([s,n])=>{QB_BASE[s]=(QB_BASE[s]||0)+n;}));
+QB_BASE['小児']=QB_BASE['小児']-76;
+QB_BASE['産']=336; /* 計画の合計は337問（産の総数）だが、残りは336問 → 全体で4,631問 */
+const QB_BASE_TOTAL=Object.values(QB_BASE).reduce((a,b)=>a+b,0);
+const QB_ALL=Object.keys(QB_BASE), QB_NON=QB_ALL.filter(s=>s!=='必修'), QB_HISSU=['必修'];
+/* 科目ごとの計画の最終日 */
+const QB_LAST={},M4_LAST={};
+PLAN_DAYS.forEach(d=>{PLAN[d].q.forEach(x=>QB_LAST[x[0]]=d);PLAN[d].m.forEach(x=>M4_LAST[x[0]]=d);});
+M4_LAST[KO_M4]=KO_TO;
+
+/* ============================================================
+   状態
+   ============================================================ */
+let qbRows=[], qbMsg='', m4Done={}, myNotes={}, mineMsg='';
+let calMonth=null, selDay=null, showPast=false, m4SetupMode=null;
+
+/* ---- QB ---- */
+function dayMap(){const m={};qbRows.forEach(r=>{m[r.day]=(m[r.day]||0)+(+r.count);});return m;}
+function qbDone(s,before){let n=0;qbRows.forEach(r=>{if(r.subject===s&&r.day>=PLAN_START&&r.day<before)n+=r.count;});return Math.min(n,QB_BASE[s]||0);}
+function qbPlanned(s,before){let n=0;PLAN_DAYS.forEach(d=>{if(d<before)PLAN[d].q.forEach(x=>{if(x[0]===s)n+=x[1];});});return Math.min(n,QB_BASE[s]||0);}
+const sumOf=(subs,f,before)=>subs.reduce((a,s)=>a+f(s,before),0);
+const qbOnDay=(s,d)=>qbRows.filter(r=>r.subject===s&&r.day===d).reduce((a,r)=>a+r.count,0);
+
+/* 遅れ（きのうまでの計画との差）→ 今日の残り → 先取り の順に見る */
+function paceInfo(planBefore,planThrough,doneNow){
+  const behind=Math.max(0,planBefore-doneNow);
+  const todayLeft=Math.max(0,planThrough-doneNow)-behind;
+  const ahead=Math.max(0,doneNow-planThrough);
+  return {behind,todayLeft,ahead};
 }
-/* その日の目標＝残り ×（その日の時間）÷（締め切りまでの時間の合計） → 遅れても進んでも自動で調整 */
-function trackTarget(t,day){
-  if(!hasSched()||!t.from||day<t.from||day>t.to)return 0;
-  const c=capOf(day);if(!c)return 0;
-  const rem=t.total-trackDone(t,day);if(rem<=0)return 0;
-  const S=capSum(day,t.to);
-  return S>0?Math.ceil(rem*c/S):rem;
+function paceHtml(pi,unit){
+  if(pi.behind>0)return '<b class="behind">きのうまでの遅れ '+pi.behind+unit+'</b>'+(pi.todayLeft?'＋今日の分 '+pi.todayLeft+unit:'');
+  if(pi.todayLeft>0)return '今日の分 あと'+pi.todayLeft+unit;
+  return '<b class="ahead">計画どおり ✓'+(pi.ahead?'（+'+pi.ahead+unit+' 先取り）':'')+'</b>';
 }
-/* 前日までに終わっている予定の量 */
-function trackExpected(t,day){
-  if(!t.from)return 0;
-  if(day<=t.from)return 0;
-  if(day>t.to)return t.total;
-  const all=capSum(t.from,t.to);if(!all)return 0;
-  return Math.round(t.total*capSum(t.from,addDays(day,-1))/all);
-}
-function pace(done,exp,unit){
-  const d=done-exp;
-  return d>=0?'<b class="ahead">予定どおり'+(d>0?'（+'+d+unit+'）':'')+'</b>':'<b class="behind">予定より '+(-d)+unit+' おくれ</b>';
-}
-const qbGoal=d=>(d<NEW_START)?0:trackTarget(TR('qb'),d)+trackTarget(TR('hissu'),d);
-const counterVal=id=>{let v=0;progRows.forEach(r=>{if(r.item===id)v=r.value;});return v;};
-const jijiRow=d=>progRows.find(r=>r.item==='jiji'&&r.day===d);
-const jijiDays=()=>new Set(progRows.filter(r=>r.item==='jiji').map(r=>r.day)).size;
-const snKey=(th,s)=>th+'-'+s;
-const snStepsDone=()=>Object.keys(snDone).length;
-const snThemesDone=()=>{let n=0;for(let i=1;i<=SN_N;i++)if(snDone[snKey(i,1)]&&snDone[snKey(i,2)]&&snDone[snKey(i,3)])n++;return n;};
-function snNext(){
-  /* 途中まで進めたテーマがあれば、そのテーマを先に終わらせる */
-  for(const th of snOrder){const d=[1,2,3].filter(s=>snDone[snKey(th,s)]).length;if(d>0&&d<3)for(let s=1;s<=3;s++)if(!snDone[snKey(th,s)])return {th,s};}
-  for(const th of snOrder)for(let s=1;s<=3;s++)if(!snDone[snKey(th,s)])return {th,s};
-  return null;
-}
-const snToday=d=>Object.values(snDone).filter(x=>x===d).length;
-const m4Count=()=>MEDU4.reduce((a,r)=>{let n=0;for(let i=1;i<=r[1];i++)if(m4Done[r[0]+'|'+i])n++;return a+n;},0);
-/* ---- medu4 映像（chapter単位・11/25〜1日1〜2chapter） ---- */
-const M4_START='2026-11-25', M4_PRE='2026-11-24'; /* 「これまでの分」は11/24の日付で入れる＝今日の数に入らない */
+const qbPace=(subs,t)=>paceInfo(sumOf(subs,qbPlanned,t),sumOf(subs,qbPlanned,addDays(t,1)),sumOf(subs,qbDone,END));
+
+/* ---- medu4 ---- */
+const M4_PRE='2026-11-24'; /* 「これまでの分」は11/24の日付で入れる */
 const m4Key=(s,i)=>s+'|'+i;
 function m4DoneDates(){const out=[];MEDU4.forEach(r=>{for(let i=1;i<=r[1];i++){const d=m4Done[m4Key(r[0],i)];if(d)out.push(d);}});return out;}
+const m4Count=()=>m4DoneDates().length;
 const m4DayCount=d=>m4DoneDates().filter(x=>x===d).length;
 const m4SubjDone=s=>{const r=MEDU4.find(x=>x[0]===s);let n=0;for(let i=1;i<=r[1];i++)if(m4Done[m4Key(s,i)])n++;return n;};
+const m4SubjOnDay=(s,d)=>{const r=MEDU4.find(x=>x[0]===s);let n=0;for(let i=1;i<=r[1];i++)if(m4Done[m4Key(s,i)]===d)n++;return n;};
 const m4Next=s=>{const r=MEDU4.find(x=>x[0]===s);for(let i=1;i<=r[1];i++)if(!m4Done[m4Key(s,i)])return i;return 0;};
-const isOffDay=d=>{if(!hasSched())return false;const x=myDays[d];return !!(x&&(x.rest||!(+x.hours)));};
-let m4SetupMode=null; /* null＝自動（まだ1つも〇がなければ「これまでの分」を入れるモード） */
 const m4InSetup=()=>m4SetupMode!=null?m4SetupMode:m4Count()===0;
-/* 1日rate chapterずつ見たら、いつ見おわるか（休み・勉強できない日は0） */
-function m4Finish(rate,t){
-  let rem=MEDU4_TOTAL-m4Count();if(rem<=0)return null;
-  const td=m4DayCount(t);
-  for(let d=t,i=0;i<500;i++,d=addDays(d,1)){
-    if(!isOffDay(d))rem-=(d===t?Math.max(0,rate-td):rate);
-    if(rem<=0)return d;
-  }
-  return null;
+/* 公衆衛生：計画スタート前に見ていた数と、その日の夜までに見ているはずの数（37夜で均等） */
+const koBase=()=>{const r=MEDU4.find(x=>x[0]===KO_M4);let n=0;for(let i=1;i<=r[1];i++){const d=m4Done[m4Key(KO_M4,i)];if(d&&d<PLAN_START)n++;}return n;};
+const koTotal=()=>MEDU4.find(x=>x[0]===KO_M4)[1];
+function koExpected(through){
+  if(through<PLAN_START)return 0;
+  const k=Math.min(KO_NIGHTS,daysBetween(PLAN_START,through)+1);
+  return Math.round((koTotal()-koBase())*k/KO_NIGHTS);
 }
-/* 最低ペース（1日1chapter）なら、きのうまでに見ているはずの数 */
-function m4Expected(t){
-  let e=m4DoneDates().filter(x=>x<M4_START).length;
-  for(let d=M4_START;d<t;d=addDays(d,1))if(!isOffDay(d))e++;
-  return Math.min(MEDU4_TOTAL,e);
+const koTarget=d=>koBase()+koExpected(d);           /* その日の夜に Ch○ まで */
+const koDoneBy=d=>{const r=MEDU4.find(x=>x[0]===KO_M4);let n=0;for(let i=1;i<=r[1];i++){const x=m4Done[m4Key(KO_M4,i)];if(x&&x<=d)n++;}return n;};
+const koOk=d=>koDoneBy(d)>=koTarget(d);
+function m4Planned(before){let n=0;PLAN_DAYS.forEach(d=>{if(d<before)n+=m4Goal(d);});return n+koExpected(addDays(before,-1));}
+function m4Pace(t){
+  const base=m4DoneDates().filter(x=>x<PLAN_START).length,cap=n=>Math.min(MEDU4_TOTAL,base+n);
+  return paceInfo(cap(m4Planned(t)),cap(m4Planned(addDays(t,1))),m4Count());
 }
-async function markM4(s,i,on,day){
-  const {error}=await (on?sbQ.from('medu4_done').upsert({user_id:qUser.id,subject:s,koma:i,done_on:day},{onConflict:'user_id,subject,koma'})
+/* 計画の1項目が終わっているか */
+function m4ItemState(it,d){
+  const [s,n,ch]=it;
+  if(ch){const on=!!m4Done[m4Key(s,ch)];return {done:on,cnt:on?1:0,next:on?0:ch};}
+  const cnt=m4SubjOnDay(s,d),nx=m4Next(s);
+  return {done:!nx||cnt>=n,cnt:Math.min(cnt,n),next:nx};
+}
+async function markM4(s,i,on,d){
+  const {error}=await (on?sbQ.from('medu4_done').upsert({user_id:qUser.id,subject:s,koma:i,done_on:d},{onConflict:'user_id,subject,koma'})
                          :sbQ.from('medu4_done').delete().eq('user_id',qUser.id).eq('subject',s).eq('koma',i));
   if(error){toast('保存できませんでした：'+error.message);return false;}
-  if(on)m4Done[m4Key(s,i)]=day;else delete m4Done[m4Key(s,i)];
+  if(on)m4Done[m4Key(s,i)]=d;else delete m4Done[m4Key(s,i)];
   renderHome();return true;
-}
-function openFold(id){
-  const b=$(id);b.style.display='block';
-  const btn=document.querySelector('[data-fold="'+id+'"]');if(btn)btn.textContent='とじる';
-  b.parentElement.scrollIntoView({behavior:'smooth',block:'start'});
 }
 
 /* ============================================================
    読み込み
    ============================================================ */
-function dayMap(){const m={};qbRows.forEach(r=>{m[r.day]=(m[r.day]||0)+(+r.count);});return m;}
-
 async function loadQB(){
   qbRows=[];qbMsg='';
   if(!sbQ)return;
@@ -803,45 +782,25 @@ async function loadQB(){
       qbRows=(data||[]).map(r=>({id:null,day:String(r.day).slice(0,10),subject:r.subject,count:+r.count}));
     }
   }catch(e){
-    const m=String((e&&e.message)||e);
-    if(/qb_logs|public_qb|schema cache|does not exist|Could not find/i.test(m))qbMsg='QB用の表がまだ作られていません。渡したSQL（setup.sql）をSupabaseのSQL Editorで1回実行してください。';
-    else qbMsg='QB記録の読み込みでエラー：'+m;
+    qbMsg='QB記録の読み込みでエラー：'+String((e&&e.message)||e);
     console.warn('loadQB',e);
   }
-  await Promise.all([loadMine(),loadUmap()]);
 }
-
 async function loadMine(){
-  myDays={};progRows=[];snDone={};m4Done={};settings={};mineMsg='';TR('jptec').from=null;snOrder=SN_DEFAULT.slice();
+  m4Done={};myNotes={};mineMsg='';
   if(!sbQ||!qUser)return;
   try{
-    const res=await withTimeout(Promise.all([
-      sbQ.from('my_days').select('day,hours,rest,note'),
-      sbQ.from('prog_logs').select('id,item,value,day').order('id'),
-      sbQ.from('semenight_steps').select('theme,step,done_on'),
-      sbQ.from('medu4_done').select('subject,koma,done_on'),
-      sbQ.from('user_settings').select('data').maybeSingle()
-    ]),10000,'計画データの読み込み');
-    const bad=res.find(x=>x&&x.error);if(bad)throw bad.error;
-    (res[0].data||[]).forEach(r=>{myDays[String(r.day).slice(0,10)]={hours:+r.hours,rest:!!r.rest,note:r.note||''};});
-    progRows=(res[1].data||[]).map(r=>({id:r.id,item:r.item,value:+r.value,day:String(r.day).slice(0,10)}));
-    (res[2].data||[]).forEach(r=>{snDone[snKey(r.theme,r.step)]=String(r.done_on).slice(0,10);});
-    (res[3].data||[]).forEach(r=>{m4Done[r.subject+'|'+r.koma]=String(r.done_on).slice(0,10);});
-    settings=(res[4].data&&res[4].data.data)||{};
-    TR('jptec').from=settings.jptecFrom||null;
-    if(Array.isArray(settings.snOrder)){
-      const o=settings.snOrder.filter(n=>n>=1&&n<=SN_N);
-      SN_DEFAULT.forEach(n=>{if(!o.includes(n))o.push(n);});
-      snOrder=[...new Set(o)];
-    }
-    if(!Object.keys(myDays).length)mineMsg='予定がまだ入っていません。渡した setup_1117.sql を、SupabaseのSQL Editorで1回実行してください（最後に64と出れば成功）。';
-  }catch(e){
-    const m=String((e&&e.message)||e);
-    mineMsg=/schema cache|does not exist|Could not find|relation/i.test(m)?'計画用の表がまだ作られていません。渡した setup_1117.sql を、SupabaseのSQL Editorで1回実行してください。':'計画データの読み込みでエラー：'+m;
-    console.warn('loadMine',e);
-  }
+    const {data,error}=await withTimeout(sbQ.from('medu4_done').select('subject,koma,done_on'),10000,'medu4の読み込み');
+    if(error)throw error;
+    (data||[]).forEach(r=>{m4Done[r.subject+'|'+r.koma]=String(r.done_on).slice(0,10);});
+  }catch(e){mineMsg='medu4の記録の読み込みでエラー：'+String((e&&e.message)||e);console.warn('loadMine',e);}
+  /* 予定メモ（自分だけ見える）は、あれば上に小さく出すだけ */
+  try{
+    const {data,error}=await withTimeout(sbQ.from('my_days').select('day,note'),8000,'予定メモ');
+    if(!error)(data||[]).forEach(r=>{if(r.note)myNotes[String(r.day).slice(0,10)]=r.note;});
+  }catch(e){}
 }
-async function reloadMine(){await loadMine();renderHome();}
+async function loadAll(){await loadQB();await loadMine();}
 
 /* ============================================================
    ホームを描く
@@ -849,219 +808,201 @@ async function reloadMine(){await loadMine();renderHome();}
 function renderHome(){
   const t=today();
   $('hDate').innerHTML=(+t.slice(5,7))+'/'+(+t.slice(8))+'<small>'+wdOf(t)+'</small>';
-  const left=daysBetween(t,EXAM),kl=daysBetween(t,KOSHIEN);
-  $('hSub').textContent=(left>=0?'模試 1/19まであと'+left+'日':'')+(qUser&&kl>=0?'・甲子園 1/30まであと'+kl+'日':'');
-  const me=qUser&&myDays[t];
-  $('hNote').textContent=me&&me.note?'🔒 '+me.note:'';
+  const left=daysBetween(t,EXAM);
+  $('hSub').textContent=left>0?'模試 1/19まであと'+left+'日':(left===0?'今日は模試本番 💪':'');
+  $('hNote').textContent=qUser&&myNotes[t]?'🔒 '+myNotes[t]:'';
   const vb=$('viewerBanner');
-  if(!qUser){vb.style.display='block';vb.textContent='ログインしていません。WJのQBの記録だけを表示中です（閲覧のみ）。自分の記録をつけるには右上の🔑からログイン。';}
+  if(!qUser){vb.style.display='block';vb.textContent='ログインしていません。WJのQBの記録と計画を表示中です（閲覧のみ）。自分の記録をつけるには右上の🔑からログイン。';}
   else vb.style.display='none';
-  const me2=$('mineErr');me2.style.display=qUser&&mineMsg?'block':'none';me2.textContent=mineMsg;
+  $('mineErr').style.display=qUser&&mineMsg?'block':'none';$('mineErr').textContent=mineMsg;
   $('authBtn').textContent=(qUser&&cUser)?'ログアウト':(qUser||cUser)?'🔑 ログイン（半分）':'🔑 ログイン';
-  const rb=$('restBanner'),isRest=hasSched()&&myDays[t]&&myDays[t].rest;
-  rb.style.display=isRest?'block':'none';
-  if(isRest)rb.innerHTML='今日は何もしない日 🌿<small>目標はぜんぶゼロ。やりたくなったら記録はできます。</small>';
+  const gb=$('goalBanner'),p=PLAN[t];
+  let g='';
+  if(t===EXAM)g='今日は模試本番。いってらっしゃい 💪';
+  else if(t>EXAM)g='模試おつかれさま 🎉';
+  else if(p&&p.note)g='🎯 今日で '+p.note;
+  gb.style.display=g?'block':'none';gb.textContent=g;
   const dm=dayMap();
   renderQBToday(dm,t);
-  renderTodo(t);
-  renderWeek(t);
+  renderM4Today(t);
   renderProgress(t);
+  renderPlanList(dm,t);
+  renderQbRem(t);
+  renderM4();
   renderStats(dm,t);
   renderCal(dm,t);
   renderDayDetail(dm,t);
-  renderQbRem();
-  renderM4();
-  renderSched(t);
-  renderPlan();
   renderOralSub();
-  renderUmap();
 }
 
 /* ---- 今日のQB ---- */
+function groupQ(items){
+  const g={},order=[];
+  items.forEach(([s,n,lab])=>{if(!g[s]){g[s]={s,n:0,labs:[]};order.push(s);}g[s].n+=n;if(lab)g[s].labs.push(lab.replace(/^小児・/,'')+' '+n);});
+  return order.map(s=>g[s]);
+}
 function renderQBToday(dm,t){
-  const n=dm[t]||0,goal=qbGoal(t);
+  const n=dm[t]||0,goal=qbGoal(t),p=PLAN[t];
   $('qToday').textContent=n;
   $('qGoal').textContent=goal?'/ '+goal+'問':'問';
   $('qBar').querySelector('i').style.width=(goal?Math.min(100,Math.round(n/goal*100)):(n>0?100:0))+'%';
   $('qBar').classList.toggle('done',goal>0&&n>=goal);
   let sub;
-  const q=trackTarget(TR('qb'),t),h=trackTarget(TR('hissu'),t);
-  if(qbMsg)sub=qbMsg;
-  else if(!qUser)sub='';
-  else if(!hasSched())sub='予定が読み込めると、今日の目標が出ます';
-  else if(myDays[t]&&myDays[t].rest)sub='今日は休み。目標なし 🌿';
-  else if(goal&&n>=goal)sub='今日の目標、達成 🎉';
-  else if(goal)sub=(q?'必修以外 '+q+'問':'')+(q&&h?'・':'')+(h?'必修 '+h+'問':'')+' → あと'+(goal-n)+'問';
-  else if(t>'2027-01-18')sub='模試まで走りきった！ここからは自由に';
-  else sub='今日は決まった目標なし';
-  $('qSub').textContent=sub;$('qSub').style.color=qbMsg?'var(--alert)':'';
-  $('openRec').textContent=qUser?'記録する':'ログインして記録する';
+  if(qbMsg)sub='<span style="color:var(--alert)">'+esc(qbMsg)+'</span>';
+  else if(t>PLAN_END)sub=t===EXAM?'模試本番の日。QBはお休み':'模試まで走りきった！ここからは自由に';
+  else if(t<PLAN_START)sub='計画は11/27から';
+  else sub=paceHtml(qbPace(QB_ALL,t),'問');
+  $('qSub').innerHTML=sub;
+  let h='';
+  if(p&&p.q.length){
+    h=groupQ(p.q).map(x=>{
+      const done=qbOnDay(x.s,t),fin=done>=x.n,rem=Math.max(0,x.n-done);
+      return '<div class="task"><div class="tt"><div class="tname">'+esc(x.s)+(x.labs.length?'<small>'+esc(x.labs.join('・'))+'</small>':'')+'</div>'+
+        '<span class="tval'+(fin?' done':'')+'">'+done+' / '+x.n+(fin?' ✓':'')+'</span>'+
+        (qUser?'<button class="tbtn '+(fin?'ghost':'qbb')+'" data-rq="'+esc(x.s)+'|'+rem+'">記録</button>':'')+'</div></div>';
+    }).join('')+'<div class="tip">📌 第118回・第119回の問題は、誤選択肢まで深く理解する</div>';
+  }
+  $('qPlan').innerHTML=h;
+  $('openRec').textContent=qUser?'ほかの科目を記録する':'ログインして記録する';
   const todays=qbRows.filter(r=>r.day===t);
   $('todayList').innerHTML=todays.length?'<div class="hsub" style="margin-bottom:2px;">今日の記録</div>'+todays.map(r=>'<div class="trow"><span><b>'+esc(r.subject)+'</b>　'+r.count+'問</span>'+(qUser&&r.id?'<button data-del="'+r.id+'">取り消す</button>':'')+'</div>').join(''):'';
 }
 
-/* ---- 今日のやること ---- */
-function renderTodo(t){
-  const wrap=$('todoWrap');
-  if(!qUser){wrap.style.display='none';return;}
-  wrap.style.display='';
-  const c=capOf(t),rest=!!(myDays[t]&&myDays[t].rest);
-  $('todoNote').textContent=hasSched()&&!rest&&c?'使えそうな時間 約'+c+'時間':'';
+/* ---- 今日のmedu4 ---- */
+function renderM4Today(t){
+  const card=$('m4Card');
+  if(!qUser){card.style.display='none';return;}
+  card.style.display='';
+  const p=PLAN[t],items=p?p.m:[],goal=m4Goal(t),td=m4DayCount(t)-m4SubjOnDay(KO_M4,t),all=m4Count();
+  $('mToday').textContent=td;
+  $('mGoal').textContent=goal?'/ '+goal+'ch':'ch';
+  const states=items.map(it=>m4ItemState(it,t)),doneN=states.reduce((a,s)=>a+s.cnt,0),allDone=states.every(s=>s.done);
+  $('mBar').querySelector('i').style.width=(goal?Math.min(100,Math.round(doneN/goal*100)):(td>0?100:0))+'%';
+  $('mBar').classList.toggle('done',goal>0&&allDone);
+  let sub;
+  if(mineMsg)sub='';
+  else if(all===0)sub='はじめに、下の「medu4（見たら〇）」で、これまで見たchapterに〇をつけてください';
+  else if(all>=MEDU4_TOTAL)sub='<b class="ahead">medu4 全'+MEDU4_TOTAL+'chapter 見おわり 🎉</b>';
+  else if(t<PLAN_START||t>PLAN_END)sub='今日は本編の計画なし';
+  else{
+    sub=paceHtml(m4Pace(t),'ch');
+    if(!items.length)sub='今日は本編なし'+(isKoNight(t)?'（公衆衛生の夜セットだけ）':'（QBの日）')+'・'+sub;
+  }
+  $('mSub').innerHTML=sub;
   let h='';
-  /* 本（ページ） */
-  ['jptec','ecg'].forEach(id=>{
-    const tr=TR(id),cur=trackDone(tr),before=trackDone(tr,t),tg=trackTarget(tr,t);
-    if(cur>=tr.total&&t>tr.to)return;
-    if(id==='jptec'&&t>'2026-12-05')return; // コースが終わったら出さない
-    if(id==='jptec'&&!tr.from){
-      h+='<div class="task"><div class="tt"><span class="tag">本</span><div class="tname">JPTECの本<small>まだ届いていない。届いたら押すと、その日から12/4までで1日のページ数を計算します</small></div><button class="tbtn fill" data-arrive="1">届いた</button></div></div>';
-      return;
+  if(all>0){
+    h+=items.map((it,i)=>{
+      const st=states[i],[s,n,ch]=it;
+      return '<div class="task"><div class="tt"><div class="tname">'+esc(ch?'小児科 Ch'+ch:m4Name(s))+'<small>'+esc(ch?it[3]:n+'chapter'+(st.next&&!st.done?'・次は Ch'+st.next:''))+'</small></div>'+
+        '<span class="tval'+(st.done?' done':'')+'">'+(st.done?'✓':st.cnt+' / '+n)+'</span>'+
+        (st.done?'':'<button class="tbtn fill" data-m4mark="'+esc(s)+'|'+st.next+'">Ch'+st.next+' 見た</button>')+'</div></div>';
+    }).join('');
+    /* 公衆衛生 夜のセット */
+    if(isKoNight(t)){
+      const kd=m4SubjDone(KO_M4),kt=Math.min(koTotal(),koTarget(t)),nx=m4Next(KO_M4),ok=kd>=kt;
+      h+='<div class="task"><div class="tt"><div class="tname">🌙 公衆衛生（夜のセット）<small>medu4 約20分（1.5倍速）＋QB16問'+(nx?'・目安：今夜で Ch'+kt+' まで':'・本編は見おわり')+'</small></div>'+
+        '<span class="tval'+(ok?' done':'')+'">'+kd+' / '+koTotal()+(ok?' ✓':'')+'</span>'+
+        (nx?'<button class="tbtn '+(ok?'':'fill')+'" data-m4mark="'+KO_M4+'|'+nx+'">Ch'+nx+' 見た</button>':'')+'</div></div>';
     }
-    let small,val,done=false;
-    if(cur>=tr.total){small='読み終わり 🎉';done=true;}
-    else if(t>tr.to)small='締め切り（'+fmt(tr.to)+'）をすぎました・残り '+(tr.total-cur)+'ページ'+(tr.soft?'（ゆるい目安なのでOK）':'');
-    else if(rest)small='今日は休み';
-    else if(tg){const goalP=Math.min(tr.total,before+tg);done=cur>=goalP;small='今日の目安：p'+goalP+'まで（'+tg+'ページ）・'+fmt(tr.to)+'まで'+(tr.soft?'（ゆるめ）':'');}
-    else small=hasSched()?'今日は目安なし':'';
-    val='p'+cur+' / '+tr.total;
-    h+='<div class="task"><div class="tt"><span class="tag">本</span><div class="tname">'+esc(tr.name)+'<small>'+small+'</small></div><span class="tval'+(done?' done':'')+'">'+val+'</span></div>'+
-      (cur<tr.total?'<div class="inrow"><input class="fld" type="number" inputmode="numeric" id="pg-'+id+'" placeholder="何ページまで読んだ？"><button class="tbtn fill" data-page="'+id+'">記録</button></div>':'')+'</div>';
-  });
-  /* medu4（映像） */
-  if(m4Count()<MEDU4_TOTAL){
-    const rem=MEDU4_TOTAL-m4Count(),td=m4DayCount(t),off=isOffDay(t);
-    if(m4Count()===0){
-      h+='<div class="task"><div class="tt"><span class="tag">映像</span><div class="tname">medu4<small>はじめに、これまで見たchapterに〇をつけてください（今日の数には入りません）</small></div><button class="tbtn fill" data-m4open="1">入れる</button></div></div>';
-    }else{
-      const left=MEDU4.filter(r=>m4Next(r[0])).map(r=>r[0]);
+    const left=MEDU4.filter(r=>m4Next(r[0])&&!(r[0]===KO_M4&&isKoNight(t))).map(r=>r[0]);
+    if(left.length){
       const last=lsGet('m4.subj'),cur=left.includes(last)?last:left[0];
-      const small=(off?'今日は休み（見てもOK）':'今日の目安：1〜2chapter')+'・残り '+rem+'chapter';
-      h+='<div class="task"><div class="tt"><span class="tag">映像</span><div class="tname">medu4<small>'+small+'</small></div><span class="tval'+(td>=1?' done':'')+'">今日 '+td+(td>=2?' 🎉':'')+'</span></div>'+
-        '<div class="inrow"><select class="fld" id="m4Pick" style="padding-right:32px;">'+left.map(s=>{const r=MEDU4.find(x=>x[0]===s);return '<option value="'+esc(s)+'"'+(s===cur?' selected':'')+'>'+esc(s)+'　次は Ch'+m4Next(s)+'（'+m4SubjDone(s)+'/'+r[1]+'）</option>';}).join('')+'</select><button class="tbtn fill" data-m4plus="1">1つ見た</button></div></div>';
+      h+='<div class="tip">計画にないchapterを見たとき</div><div class="inrow"><select class="fld" id="m4Pick">'+
+        left.map(s=>{const r=MEDU4.find(x=>x[0]===s);return '<option value="'+esc(s)+'"'+(s===cur?' selected':'')+'>'+esc(m4Name(s))+'　次は Ch'+m4Next(s)+'（'+m4SubjDone(s)+'/'+r[1]+'）</option>';}).join('')+
+        '</select><button class="tbtn" data-m4plus="1">1つ見た</button></div>';
     }
   }
-  $('todoCard').innerHTML=h;
-  wrap.style.display=h?'':'none';
+  $('mPlan').innerHTML=h;
 }
-$('todoCard').addEventListener('change',e=>{if(e.target.id==='m4Pick')lsSet('m4.subj',e.target.value);});
-$('todoCard').addEventListener('click',async e=>{
-  if(e.target.closest('[data-m4open]')){openFold('m4Body');return;}
+$('m4Card').addEventListener('change',e=>{if(e.target.id==='m4Pick')lsSet('m4.subj',e.target.value);});
+$('m4Card').addEventListener('click',async e=>{
+  if(!qUser)return;
+  const mk=e.target.closest('[data-m4mark]');
+  if(mk){
+    const [s,i]=mk.dataset.m4mark.split('|');if(!+i)return;
+    mk.disabled=true;
+    const ok=await markM4(s,+i,true,today());
+    if(ok)toast('medu4 '+m4Name(s)+' Ch'+i+' 見た ✓');else mk.disabled=false;
+    return;
+  }
   const mp=e.target.closest('[data-m4plus]');
   if(mp){
     const s=$('m4Pick')&&$('m4Pick').value;if(!s)return;
     const i=m4Next(s);if(!i)return;
     mp.disabled=true;lsSet('m4.subj',s);
     const ok=await markM4(s,i,true,today());
-    if(ok)toast('medu4 '+s+' Ch'+i+' 見た ✓');else mp.disabled=false;
-    return;
-  }
-  const pb=e.target.closest('[data-page]');
-  if(pb){
-    const id=pb.dataset.page,tr=TR(id),inp=$('pg-'+id),raw=inp.value,v=Math.round(+raw);
-    if(raw===''||!(v>=0&&v<=tr.total)){toast('0〜'+tr.total+'のページ数を入れてください');return;}
-    pb.disabled=true;
-    const {error}=await sbQ.from('prog_logs').insert({item:id,value:v,day:today()});
-    pb.disabled=false;
-    if(error){toast('保存できませんでした：'+error.message);return;}
-    await reloadMine();toast(tr.name+'：p'+v+'まで ✓');return;
-  }
-  const ab=e.target.closest('[data-arrive]');
-  if(ab){
-    if(!confirm('JPTECの本、今日から読み始める？\n（今日〜12/4で1日のページ数を計算します）'))return;
-    ab.disabled=true;
-    settings=Object.assign({},settings,{jptecFrom:today()});
-    const {error}=await sbQ.from('user_settings').upsert({user_id:qUser.id,data:settings},{onConflict:'user_id'});
-    ab.disabled=false;
-    if(error){toast('保存できませんでした：'+error.message);return;}
-    await reloadMine();toast('JPTECの本：今日からスタート 📕');
+    if(ok)toast('medu4 '+m4Name(s)+' Ch'+i+' 見た ✓');else mp.disabled=false;
   }
 });
-async function setSN(th,s,on){
-  if(!qUser)return;
-  if(on){
-    const {error}=await sbQ.from('semenight_steps').upsert({user_id:qUser.id,theme:th,step:s,done_on:today()},{onConflict:'user_id,theme,step'});
-    if(error){toast('保存できませんでした：'+error.message);return;}
-    toast('第'+th+'夜 '+SN[th]+' '+'①②③'[s-1]+SN_STEPS[s-1]+' 済 ✓');
-  }else{
-    const {error}=await sbQ.from('semenight_steps').delete().eq('user_id',qUser.id).eq('theme',th).eq('step',s);
-    if(error){toast('取り消せませんでした：'+error.message);return;}
-  }
-  await reloadMine();
-}
 
-/* ---- 今週の何もしない日（月〜日） ---- */
-function weekStart(d){const x=new Date(d+'T00:00:00');return addDays(d,-((x.getDay()+6)%7));}
-function renderWeek(t){
-  const wrap=$('weekWrap');
-  if(!qUser||!hasSched()){wrap.style.display='none';return;}
-  wrap.style.display='';
-  const ws=weekStart(t),days=[...Array(7)].map((_,i)=>addDays(ws,i));
-  $('weekRange').textContent=fmt(days[0])+'〜'+fmt(days[6]);
-  const restDay=days.find(d=>myDays[d]&&myDays[d].rest);
-  $('weekCard').innerHTML='<div class="week">'+days.map(d=>{
-    const x=myDays[d],on=x&&x.rest,zero=x&&!x.rest&&!(+x.hours);
-    return '<button class="wchip'+(on?' on':'')+(zero?' zero':'')+(d===t?' today':'')+'" data-rest="'+d+'"'+(d<t?' disabled':'')+'><b>'+wdOf(d)+'</b><span>'+fmt(d)+'</span><span>'+(on?'休み':'')+'</span></button>';
-  }).join('')+'</div><div class="hsub" style="margin-top:10px;line-height:1.6;">'+
-    (restDay?fmt(restDay)+'（'+wdOf(restDay)+'）が何もしない日。別の日をタップすると入れかわります。':'今週はまだ決まっていません。休む日をタップしてください。')+
-    '<br>点線の日は予定で勉強できない日（旅行など）。</div>';
-}
-$('weekCard').addEventListener('click',async e=>{
-  const b=e.target.closest('[data-rest]');if(!b||b.disabled)return;
-  const d=b.dataset.rest,t=today(),ws=weekStart(d),x=myDays[d];
-  if(x&&x.rest){
-    if(!confirm(fmt(d)+'（'+wdOf(d)+'）を「何もしない日」から外す？'))return;
-    await saveDays([{day:d,rest:false}]);return;
-  }
-  if(!confirm(fmt(d)+'（'+wdOf(d)+'）を何もしない日にする？\n（今週ほかに休みの日があれば、そちらは外します）'))return;
-  const rows=[{day:d,rest:true}];
-  for(let i=0;i<7;i++){const dd=addDays(ws,i);if(dd!==d&&dd>=t&&myDays[dd]&&myDays[dd].rest)rows.push({day:dd,rest:false});}
-  await saveDays(rows);
-});
-async function saveDays(rows){
-  const payload=rows.map(r=>{const x=myDays[r.day]||{hours:8,rest:false,note:''};return {user_id:qUser.id,day:r.day,hours:r.hours!=null?r.hours:x.hours,rest:r.rest!=null?r.rest:x.rest,note:r.note!=null?r.note:x.note};});
-  const {error}=await sbQ.from('my_days').upsert(payload,{onConflict:'user_id,day'});
-  if(error){toast('保存できませんでした：'+error.message);return false;}
-  await reloadMine();toast('予定を保存しました');return true;
-}
-
-/* ---- 締め切りまでの進み具合 ---- */
+/* ---- 計画との比較 ---- */
 function renderProgress(t){
-  const pg=(name,small,done,total,unit,exp,cls)=>{
+  const pg=(name,small,done,total,unit,pace,cls)=>{
     done=Math.min(done,total);
-    return '<div class="pg"><div class="ph"><span>'+esc(name)+'</span><span>'+done.toLocaleString()+' / '+total.toLocaleString()+(unit==='p'?'p':'')+'</span></div>'+
+    return '<div class="pg"><div class="ph"><span>'+esc(name)+'</span><span>'+done.toLocaleString()+' / '+total.toLocaleString()+unit+'</span></div>'+
       '<div class="bar '+(cls||'')+(done>=total?' done':'')+'"><i style="width:'+Math.round(done/Math.max(1,total)*100)+'%"></i></div>'+
-      '<div class="pn">'+small+(done>=total?'・<b class="ahead">おわり ✓</b>':(exp!=null?'・'+pace(done,exp,unit==='p'?'ページ':'問'):''))+'</div></div>';
+      '<div class="pn">'+small+'・'+(done>=total?'<b class="ahead">おわり ✓</b>':pace)+'</div></div>';
   };
+  const inPlan=t>=PLAN_START&&t<=PLAN_END;
+  const qp=subs=>inPlan?paceHtml(qbPace(subs,t),'問'):'';
   let h='';
-  TRACKS.forEach(tr=>{
-    if(!qUser&&tr.kind!=='qb')return;
-    const done=trackDone(tr),exp=hasSched()&&t>=tr.from?trackExpected(tr,t):null;
-    const small=(tr.id==='jptec'&&!tr.from?'本が届いたら計画スタート・':'')+fmt(tr.to)+'まで'+(tr.soft?'（ゆるい目安）':'')+(tr.id==='qb'?'・11/17の残りから':'');
-    h+=pg(tr.name,small,done,tr.total,tr.unit,(t>tr.to&&done<tr.total)?null:exp,tr.kind==='page'?'kt':'');
-  });
-  if(!qUser){$('progCard').innerHTML=h+'<div class="hsub" style="margin-top:8px;">本やmedu4の進み具合は、ログインすると表示されます。</div>';return;}
-  const md=m4Count(),mrem=MEDU4_TOTAL-md;let mn;
-  if(!md)mn='下の「② medu4」で、これまで見た分に〇をつけるとスタート';
-  else if(mrem<=0)mn='<b class="ahead">見おわり ✓</b>';
-  else{
-    const d=md-m4Expected(t),f2=m4Finish(2,t),f1=m4Finish(1,t);
-    const late=x=>x&&x>'2027-01-18'?' style="color:var(--qb)"':'';
-    mn='11/25から1日1〜2chapter・残り '+mrem+'・'+(d>=0?'<b class="ahead">1日1つのペース'+(d>0?'より +'+d:'どおり')+'</b>':'<b class="behind">1日1つのペースより '+(-d)+' おくれ</b>')+
-      '<br>このまま 1日2つなら <b'+late(f2)+'>'+(f2?fmt(f2):'—')+'</b>、1日1つなら <b'+late(f1)+'>'+(f1?fmt(f1):'—')+'</b> に見おわる';
-  }
-  h+='<div class="pg"><div class="ph"><span>② medu4（映像）</span><span>'+md+' / '+MEDU4_TOTAL+'chapter</span></div><div class="bar kt'+(md>=MEDU4_TOTAL?' done':'')+'"><i style="width:'+Math.round(md/MEDU4_TOTAL*100)+'%"></i></div><div class="pn">'+mn+'</div></div>';
+  h+=pg('QB ぜんぶ','11/27の残り '+QB_BASE_TOTAL.toLocaleString()+'問 → 1/18に一周',sumOf(QB_ALL,qbDone,END),QB_BASE_TOTAL,'問',qp(QB_ALL));
+  const nonT=sumOf(QB_NON,(s)=>QB_BASE[s]);
+  h+=pg('QB 必修以外','1/3まで',sumOf(QB_NON,qbDone,END),nonT,'問',qp(QB_NON));
+  h+=pg('QB 必修','1/4〜1/18（1日91問）',qbDone('必修',END),QB_BASE['必修'],'問',t<'2027-01-04'?'1/4から':qp(QB_HISSU));
+  if(qUser){
+    const md=m4Count();
+    h+=pg('medu4 本編','1/3に全'+MEDU4_TOTAL+'chapter（公衆衛生は毎晩）',md,MEDU4_TOTAL,'ch',md===0?'これまでの分の〇をつけるとスタート':(inPlan?paceHtml(m4Pace(t),'ch'):''),'kt');
+  }else h+='<div class="hsub" style="margin-top:8px;">medu4の進み具合は、ログインすると表示されます。</div>';
   $('progCard').innerHTML=h;
 }
 
+/* ---- 日々の計画 ---- */
+function renderPlanList(dm,t){
+  const days=PLAN_DAYS.concat([EXAM]).filter(d=>showPast||d>=t);
+  const past=PLAN_DAYS.filter(d=>d<t).length;
+  let h=past?'<button class="btn ghost small" id="togglePast" style="margin-bottom:8px;">'+(showPast?'終わった日をかくす':'終わった日も見る（'+past+'日）')+'</button>':'';
+  h+=days.map(d=>{
+    if(d===EXAM)return '<div class="sched exam'+(d===t?' now':'')+'" data-day="'+d+'"><span class="sd">'+fmt(d)+'（'+wdOf(d)+'）</span><span class="sn">模試本番 💪</span><span class="sh"></span></div>';
+    const p=PLAN[d],g=qbGoal(d);
+    let sh=g+'問',cls='';
+    if(d<t){
+      const okQ=(dm[d]||0)>=g,okM=!qUser||(p.m.every(it=>m4ItemState(it,d).done)&&(!isKoNight(d)||koOk(d)));
+      sh=okQ&&okM?'✓':'△';cls=okQ&&okM?' ok':' ng';
+    }
+    return '<div class="sched'+(d===t?' now':'')+(d<t?' past':'')+'" data-day="'+d+'"><span class="sd">'+fmt(d)+'（'+wdOf(d)+'）</span><span class="sn">'+
+      '📺 '+mLine(p,d)+'<br>'+
+      '✏️ '+esc(p.q.map(qText).join('・'))+(p.note?'<div class="dnote">🎯 '+esc(p.note)+'</div>':'')+'</span><span class="sh'+cls+'">'+sh+'</span></div>';
+  }).join('');
+  $('planBody').innerHTML=h;
+}
+$('planBody').addEventListener('click',e=>{
+  if(e.target.id==='togglePast'){showPast=!showPast;renderHome();return;}
+  const r=e.target.closest('[data-day]');if(!r)return;
+  selDay=r.dataset.day;calMonth=selDay.slice(0,7);renderHome();
+  $('calGrid').scrollIntoView({behavior:'smooth',block:'center'});
+});
 
 /* ---- QB 科目ごとの残り ---- */
-function renderQbRem(){
-  const rows=QB_SUBJECTS.map(s=>{const n=s[0],r0=QB_REM0[n]||0,d=qbDoneSubj(n,'9999-12-31');return {n,r0,d,left:Math.max(0,r0-d)};});
-  const t=today();
-  $('qbRemBody').innerHTML='<div class="hsub" style="margin-bottom:6px;">11/17朝の残り（QBオンラインの画面）から、このアプリに記録した分を引いた数です。</div>'+
-    '<table class="ref"><tr><th>科目</th><th>11/17の残り</th><th>いまの残り</th></tr>'+
-    rows.map(r=>'<tr><td>'+esc(r.n)+(r.n==='循環器'&&t<'2026-12-07'?' <small style="color:var(--qb)">12/7の実習前がおすすめ</small>':'')+(r.n==='必修'?' <small style="color:var(--soft)">1/18まで</small>':'')+'</td><td>'+r.r0+'</td><td'+(r.left===0?' style="color:var(--vid)"':'')+'>'+(r.left===0?'✓':r.left)+'</td></tr>').join('')+
-    '<tr class="tot"><td>合計</td><td>'+rows.reduce((a,r)=>a+r.r0,0).toLocaleString()+'</td><td>'+rows.reduce((a,r)=>a+r.left,0).toLocaleString()+'</td></tr></table>';
+function renderQbRem(t){
+  const subs=QB_ALL.slice().sort((a,b)=>QB_LAST[a]<QB_LAST[b]?-1:QB_LAST[a]>QB_LAST[b]?1:0);
+  const inPlan=t>=PLAN_START&&t<=PLAN_END;
+  const rows=subs.map(s=>{
+    const base=QB_BASE[s],done=qbDone(s,END),left=base-done;
+    let st='';
+    if(left<=0)st='<span class="fin">✓</span>';
+    else if(inPlan){
+      const pi=paceInfo(qbPlanned(s,t),qbPlanned(s,addDays(t,1)),done);
+      st=pi.behind?'<span class="lag">遅れ'+pi.behind+'</span>':(pi.todayLeft?'今日'+pi.todayLeft:(pi.ahead?'<span class="fin">+'+pi.ahead+'</span>':'—'));
+    }
+    return '<tr><td>'+esc(s)+'</td><td'+(left<=0?' class="fin"':'')+'>'+(left<=0?'0':left)+'<small style="color:var(--faint)"> /'+base+'</small></td><td>'+fmt(QB_LAST[s])+'</td><td>'+st+'</td></tr>';
+  });
+  const done=sumOf(QB_ALL,qbDone,END);
+  $('qbSum').textContent='残り '+(QB_BASE_TOTAL-done).toLocaleString()+'問';
+  $('qbRemBody').innerHTML='<div class="hsub" style="margin-bottom:6px;line-height:1.6;">11/27時点の残り（計画の合計）から、11/27以降に記録した分を引いた数。終わる日が早い順。<br>※小児は実際の残り347問で計算（計画はカテゴリ総数で配分しているので合計が76問多い）。</div>'+
+    '<table class="ref"><tr><th>科目</th><th>残り</th><th>終わる日</th><th>状況</th></tr>'+rows.join('')+
+    '<tr class="tot"><td>合計</td><td>'+(QB_BASE_TOTAL-done).toLocaleString()+'</td><td>1/18</td><td></td></tr></table>'+
+    '<div class="hsub" style="margin-top:8px;">消化管・免疫・血液は、計画の時点でもう終わっている科目です。</div>';
 }
 
 /* ---- medu4（chapterに〇） ---- */
@@ -1072,10 +1013,10 @@ function renderM4(){
   if(!qUser){body.innerHTML='<div class="empty">ログインすると〇をつけられます。</div>';return;}
   const head=m4InSetup()
     ?'<div class="banner" style="margin-top:0;">これまでの分を入れるモード：今日より前に見たchapterに〇をつけてください。ここでつけた〇は「今日見た数」には入りません。<br>いま 見た '+done+'・残り '+(MEDU4_TOTAL-done)+'<button class="tbtn fill" data-m4setup="0" style="display:block;margin-top:8px;">入れおわった</button></div>'
-    :'<div class="hsub" style="margin-bottom:6px;line-height:1.6;">見たchapterの番号を押すと〇（今日の分として記録）。もう一度押すと外れます。 <span style="color:var(--kt);cursor:pointer;" data-m4setup="1">これまでの分を入れる・直す</span></div>';
+    :'<div class="hsub" style="margin-bottom:6px;line-height:1.6;">番号を押すと〇（今日の分として記録）。もう一度押すと外れます。 <span style="color:var(--kt);cursor:pointer;" data-m4setup="1">これまでの分を入れる・直す</span></div>';
   body.innerHTML=head+MEDU4.map(r=>{
     const [s,k]=r,n=m4SubjDone(s);
-    return '<div class="mrowm"><div class="mh"><span>'+esc(s)+'</span><span class="'+(n===k?'full':'')+'">'+n+' / '+k+'</span></div><div class="kchips">'+
+    return '<div class="mrowm"><div class="mh"><span>'+esc(m4Name(s))+(n<k&&M4_LAST[s]?'<small>〜'+fmt(M4_LAST[s])+'</small>':'')+'</span><span class="'+(n===k?'full':'')+'">'+n+' / '+k+'</span></div><div class="kchips">'+
       [...Array(k)].map((_,i)=>'<button class="kchip'+(m4Done[m4Key(s,i+1)]?' on':'')+'" data-m4="'+esc(s)+'|'+(i+1)+'">'+(i+1)+'</button>').join('')+'</div></div>';
   }).join('');
 }
@@ -1089,77 +1030,25 @@ $('m4Body').addEventListener('click',async e=>{
   b.disabled=true;
   const ok=await markM4(s,+k,on,setup?M4_PRE:today());
   if(!ok)b.disabled=false;
-  else if(on&&!setup)toast('medu4 '+s+' Ch'+k+' 見た ✓');
+  else if(on&&!setup)toast('medu4 '+m4Name(s)+' Ch'+k+' 見た ✓');
 });
 
-/* ---- 予定（自分だけ） ---- */
-function renderSched(t){
-  const f=$('schedFold');
-  if(!qUser){f.style.display='none';return;}
-  f.style.display='';
-  const days=Object.keys(myDays).filter(d=>d>=t).sort();
-  $('schedBody').innerHTML='<div class="hsub" style="margin-bottom:6px;line-height:1.6;">ここはログインした本人にしか見えません。タップすると直せます。「時間」は計画の配分に使います。</div>'+
-    (days.length?days.map(d=>{const x=myDays[d];
-      return '<div class="sched'+(x.rest?' rest':'')+(d===t?' now':'')+'" data-day="'+d+'"><span class="sd">'+fmt(d)+'（'+wdOf(d)+'）</span><span class="sn">'+(esc(x.note)||'<span style="color:var(--faint)">予定なし</span>')+'</span><span class="sh">'+(x.rest?'休み':(+x.hours?'約'+(+x.hours)+'h':'—'))+'</span></div>';
-    }).join(''):'<div class="empty">これからの予定はありません。</div>')+
-    '<button class="btn ghost small" id="schedAdd" style="margin-top:10px;">＋ 予定を書く（別の日）</button>';
-}
-$('schedBody').addEventListener('click',e=>{
-  if(e.target.id==='schedAdd'){openDay(addDays(today(),1));return;}
-  const r=e.target.closest('[data-day]');if(r)openDay(r.dataset.day);
-});
-$('hNote').onclick=()=>{if(qUser)openDay(today());};
-function openDay(d){
-  if(!qUser){openLogin();return;}
-  $('dDay').value=d;fillDay();$('dMsg').textContent='';
-  $('dayModal').classList.add('show');
-}
-function fillDay(){
-  const x=myDays[$('dDay').value]||{hours:8,rest:false,note:''};
-  $('dHours').value=x.hours;$('dRest').checked=!!x.rest;$('dNote').value=x.note||'';markHourChips();
-}
-function markHourChips(){[...$('dHourChips').children].forEach(b=>b.classList.toggle('on',+b.dataset.h===+$('dHours').value));}
-$('dDay').addEventListener('change',fillDay);
-$('dHours').addEventListener('input',markHourChips);
-$('dHourChips').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$('dHours').value=b.dataset.h;markHourChips();});
-$('dayClose').onclick=()=>$('dayModal').classList.remove('show');
-$('dSave').onclick=async()=>{
-  const d=$('dDay').value,h=+$('dHours').value,msg=$('dMsg');
-  if(!d){showMsg(msg,'日付を入れてください',true);return;}
-  if(!(h>=0&&h<=16)){showMsg(msg,'時間は0〜16で入れてください',true);return;}
-  $('dSave').disabled=true;
-  const ok=await saveDays([{day:d,hours:h,rest:$('dRest').checked,note:$('dNote').value.trim()}]);
-  $('dSave').disabled=false;
-  if(ok)$('dayModal').classList.remove('show');
-};
-
-/* ---- 勉強計画（公開してOKな内容だけ） ---- */
-function renderPlan(){
-  $('planBody').innerHTML='<ul class="plist2">'+
-    '<li><b>QB①</b>：必修以外は12/31まで、必修は1/1〜1/18 <small>（その日の目標は、残りと予定から自動で計算）</small></li>'+
-    '<li><b>② medu4</b>（映像）：11/25から1日1〜2chapter <small>（「今日のやること」の［1つ見た］で記録）</small></li>'+
-    '<li><b>③ 心電図の本</b>（220p）：12/7ごろまでにひととおり <small>（ゆるい目安）</small></li>'+
-    '<li><b>JPTECの本</b>（266p）：12/4まで</li>'+
-    '<li><b>週に1日は何もしない日</b></li>'+
-    '<li>1/19 国試模試</li></ul>';
-}
-
-/* ---- 統計・カレンダー（QB） ---- */
+/* ---- 統計・カレンダー ---- */
 function renderStats(dm,t){
   const total=Object.keys(dm).filter(d=>d>=START).reduce((a,d)=>a+dm[d],0);
   let goalDays=0,okDays=0,streak=0;
-  if(hasSched()){
-    const G={};for(let d=NEW_START;d<=t;d=addDays(d,1))G[d]=qbGoal(d);
-    Object.keys(G).forEach(d=>{if(G[d]>0){goalDays++;if((dm[d]||0)>=G[d])okDays++;}});
-    let d=t;const ok=x=>G[x]>0&&(dm[x]||0)>=G[x];
-    if(!ok(d))d=addDays(d,-1);
-    while(d>=NEW_START){if(ok(d))streak++;else if(G[d]>0)break;d=addDays(d,-1);}
+  const ok=d=>qbGoal(d)>0&&(dm[d]||0)>=qbGoal(d);
+  for(let d=PLAN_START;d<=t&&d<=PLAN_END;d=addDays(d,1)){
+    if(qbGoal(d)>0&&(d<t||ok(d))){goalDays++;if(ok(d))okDays++;}
   }
+  let d=t>PLAN_END?PLAN_END:t;
+  if(!ok(d))d=addDays(d,-1);
+  while(d>=PLAN_START){if(ok(d))streak++;else if(qbGoal(d)>0)break;d=addDays(d,-1);}
   const sm=s=>'<small style="font-size:12px;color:var(--soft)">'+s+'</small>';
   $('qbStats').innerHTML=
     '<div class="stat"><div class="k">累計</div><div class="v">'+total.toLocaleString()+sm('問')+'</div></div>'+
-    '<div class="stat"><div class="k">目標達成（11/17〜）</div><div class="v">'+(hasSched()?okDays+sm('/'+goalDays+'日'):'—')+'</div></div>'+
-    '<div class="stat"><div class="k">連続達成</div><div class="v">'+(hasSched()?streak+sm('日'):'—')+'</div></div>';
+    '<div class="stat"><div class="k">計画達成（11/27〜）</div><div class="v">'+okDays+sm('/'+goalDays+'日')+'</div></div>'+
+    '<div class="stat"><div class="k">連続達成</div><div class="v">'+streak+sm('日')+'</div></div>';
 }
 const CAL_MONTHS=['2026-10','2026-11','2026-12','2027-01'];
 function renderCal(dm,t){
@@ -1171,32 +1060,38 @@ function renderCal(dm,t){
   let monthTotal=0;
   let h=WD.split('').map(x=>'<i>'+x+'</i>').join('');
   for(let i=0;i<first.getDay();i++)h+='<span></span>';
-  const sched=hasSched();
   for(let dd=1;dd<=last;dd++){
-    const d=y+'-'+pad(m)+'-'+pad(dd),n=dm[d]||0,x=sched?myDays[d]:null,rest=!!(x&&x.rest),zero=!!(x&&!x.rest&&!(+x.hours));
+    const d=y+'-'+pad(m)+'-'+pad(dd),n=dm[d]||0,g=qbGoal(d);
     if(d>=START)monthTotal+=n;
     let cls='cell';
     if(d<START||d>EXAM)cls+=' out';
-    else if(rest||zero)cls+=' rest'+(n>0?' ok':'');
-    else if(d<=t){const g=qbGoal(d);if(g>0){if(n>=g)cls+=' ok';else if(n>0)cls+=' part';else if(d<t)cls+=' miss';}else if(n>0)cls+=' ok';}
+    else if(d===EXAM)cls+=' exam';
+    else if(d<=t){if(g>0){if(n>=g)cls+=' ok';else if(n>0)cls+=' part';else if(d<t)cls+=' miss';}else if(n>0)cls+=' ok';}
     if(d===t)cls+=' today';
     if(d===selDay)cls+=' sel';
     let lab=d<START?'':(d>t&&n===0?'':n);
-    if(!n&&rest)lab='🌿';else if(!n&&zero&&x.note.indexOf('旅行')>=0)lab='✈︎';else if(!n&&zero)lab='—';
+    if(d===EXAM)lab='模試';
     h+='<button class="'+cls+'" data-day="'+d+'"><b>'+dd+'</b><span>'+lab+'</span></button>';
   }
   $('calGrid').innerHTML=h;
   $('calTitle').innerHTML=y+'年'+m+'月<small>この月 '+monthTotal.toLocaleString()+'問</small>';
-  $('calLegend').innerHTML='<span><i style="background:var(--vid)"></i>目標達成</span><span><i style="background:var(--qb)"></i>途中</span><span><i style="background:var(--alert)"></i>0問</span>'+(sched?'<span>🌿 何もしない日</span><span>点線＝勉強できない日</span>':'');
+  $('calLegend').innerHTML='<span><i style="background:var(--vid)"></i>計画達成</span><span><i style="background:var(--qb)"></i>途中</span><span><i style="background:var(--alert)"></i>0問</span><span>日付を押すとその日の計画</span>';
 }
 function renderDayDetail(dm,t){
-  const d=selDay||t,g=d<=t?qbGoal(d):0;
-  const bySub={};qbRows.filter(r=>r.day===d).forEach(r=>{bySub[r.subject]=(bySub[r.subject]||0)+r.count;});
-  const keys=Object.keys(bySub),x=hasSched()?myDays[d]:null;
-  $('dayDetail').innerHTML='<h4>'+fmt(d)+'（'+wdOf(d)+'）　'+(dm[d]||0)+'問'+(g?'<span style="color:var(--soft);font-weight:600;"> / 目標 '+g+'</span>':'')+'</h4>'+
-    (x&&(x.note||x.rest)?'<div class="hsub" style="margin-bottom:4px;">🔒 '+(x.rest?'何もしない日':'')+(x.rest&&x.note&&x.note!=='何もしない日'?'・':'')+(x.note!=='何もしない日'?esc(x.note):'')+'</div>':'')+
-    (keys.length?keys.map(k=>'<div class="trow"><span>'+esc(k)+'</span><b>'+bySub[k]+'問</b></div>').join(''):'<div class="empty">この日のQBの記録はありません</div>')+
-    (qUser&&d>=M4_START&&m4DayCount(d)?'<div class="trow"><span>📺 medu4（映像）</span><b>'+m4DayCount(d)+'chapter</b></div>':'');
+  const d=selDay||t,p=PLAN[d],g=qbGoal(d);
+  let h='<h4>'+fmt(d)+'（'+wdOf(d)+'）'+(d<=t?'　'+(dm[d]||0)+'問'+(g?'<span style="color:var(--soft);font-weight:600;"> / 計画 '+g+'</span>':''):'')+'</h4>';
+  if(d===EXAM)h+='<div class="dplan" style="color:var(--kt);font-weight:800;">模試本番 💪</div>';
+  if(p)h+='<div class="dplan"><div class="dl">計画</div>📺 '+mLine(p,d)+'<br>✏️ '+esc(p.q.map(qText).join('・'))+'（計'+g+'問）'+(p.note?'<div class="dnote">🎯 '+esc(p.note)+'</div>':'')+'</div>';
+  if(d<=t){
+    const bySub={};qbRows.filter(r=>r.day===d).forEach(r=>{bySub[r.subject]=(bySub[r.subject]||0)+r.count;});
+    const keys=Object.keys(bySub);
+    h+=keys.length?keys.map(k=>'<div class="trow"><span>'+esc(k)+'</span><b>'+bySub[k]+'問</b></div>').join(''):'<div class="empty">この日のQBの記録はありません</div>';
+    if(qUser&&d>M4_PRE){
+      const chs=[];MEDU4.forEach(r=>{for(let i=1;i<=r[1];i++)if(m4Done[m4Key(r[0],i)]===d)chs.push(m4Name(r[0])+' Ch'+i);});
+      if(chs.length)h+='<div class="trow"><span>📺 medu4　'+esc(chs.join('・'))+'</span><b>'+chs.length+'ch</b></div>';
+    }
+  }
+  $('dayDetail').innerHTML=h;
 }
 $('calPrev').onclick=()=>{const i=CAL_MONTHS.indexOf(calMonth);if(i>0){calMonth=CAL_MONTHS[i-1];renderHome();}};
 $('calNext').onclick=()=>{const i=CAL_MONTHS.indexOf(calMonth);if(i<CAL_MONTHS.length-1){calMonth=CAL_MONTHS[i+1];renderHome();}};
@@ -1217,28 +1112,29 @@ document.querySelectorAll('[data-fold]').forEach(btn=>btn.addEventListener('clic
 /* ---- QB記録モーダル ---- */
 $('recSubj').innerHTML='<option value="">科目をえらぶ</option>'+QB_SUBJECTS.map(s=>'<option>'+s[0]+'</option>').join('');
 function recCandidates(){
-  const t=today();
-  let c=QB_SUBJECTS.map(s=>s[0]).filter(s=>(QB_REM0[s]||0)-qbDoneSubj(s,'9999-12-31')>0);
-  if(t<'2026-12-07'&&c.includes('循環器'))c=['循環器'].concat(c.filter(s=>s!=='循環器'));
-  if(t>='2027-01-01'&&c.includes('必修'))c=['必修'].concat(c.filter(s=>s!=='必修'));
-  return c;
+  const t=today(),p=PLAN[t];
+  const first=p?groupQ(p.q).map(x=>x.s):[];
+  const rest=QB_ALL.filter(s=>!first.includes(s)&&QB_BASE[s]-qbDone(s,END)>0);
+  return first.concat(rest);
 }
 function renderRecPick(){
-  const cur=$('recSubj').value,c=recCandidates();
-  $('recPick').innerHTML=c.map(s=>'<button class="subj-chip'+(s===cur?' on':'')+'" data-s="'+esc(s)+'">'+esc(s)+'</button>').join('');
+  const cur=$('recSubj').value,c=recCandidates(),p=PLAN[today()],inToday=s=>p&&p.q.some(x=>x[0]===s);
+  $('recPick').innerHTML=c.map(s=>'<button class="subj-chip'+(s===cur?' on':'')+'" data-s="'+esc(s)+'">'+esc(s)+(inToday(s)?'<small>今日</small>':'')+'</button>').join('');
   $('recPick').style.display=c.length?'flex':'none';
 }
 $('recPick').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;$('recSubj').value=b.dataset.s;renderRecPick();});
 $('recSubj').addEventListener('change',renderRecPick);
-$('openRec').onclick=()=>{
+function openRec(subj,num){
   if(!qUser){openLogin();return;}
   const t=today();
-  $('recDate').max=t;$('recDate').value=t;$('recNum').value='';$('recMsg').textContent='';
+  $('recDate').max=t;$('recDate').value=t;$('recNum').value=num?num:'';$('recMsg').textContent='';
   const last=lsGet('qb.subj');
-  $('recSubj').value=(last&&QB_SUBJECTS.some(s=>s[0]===last))?last:'';
+  $('recSubj').value=subj||((last&&QB_SUBJECTS.some(s=>s[0]===last))?last:'');
   renderRecPick();
   $('recModal').classList.add('show');
-};
+}
+$('openRec').onclick=()=>openRec();
+$('qPlan').addEventListener('click',e=>{const b=e.target.closest('[data-rq]');if(!b)return;const [s,n]=b.dataset.rq.split('|');openRec(s,+n||'');});
 $('recClose').onclick=()=>$('recModal').classList.remove('show');
 $('recQuick').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
@@ -1246,22 +1142,31 @@ $('recQuick').addEventListener('click',e=>{
   if(n===100)$('recNum').value=100;else $('recNum').value=(+$('recNum').value||0)+n;
 });
 $('recGo').onclick=async()=>{
-  const subj=$('recSubj').value,n=Math.round(+$('recNum').value),day=$('recDate').value||today(),msg=$('recMsg');
+  const subj=$('recSubj').value,n=Math.round(+$('recNum').value),d=$('recDate').value||today(),msg=$('recMsg');
   msg.classList.add('err');
   if(!subj){msg.textContent='科目をえらんでください';return;}
   if(!n||n<1||n>1000){msg.textContent='問題数を入れてください';return;}
-  if(day>today()){msg.textContent='未来の日付には記録できません';return;}
+  if(d>today()){msg.textContent='未来の日付には記録できません';return;}
   $('recGo').disabled=true;
-  const {error}=await sbQ.from('qb_logs').insert({day,subject:subj,count:n});
+  const {error}=await sbQ.from('qb_logs').insert({day:d,subject:subj,count:n});
   $('recGo').disabled=false;
   if(error){msg.textContent='保存できませんでした：'+error.message;return;}
   lsSet('qb.subj',subj);
   $('recModal').classList.remove('show');
   await loadQB();renderHome();
-  toast(subj+' '+n+'問を記録'+(day!==today()?'（'+fmt(day)+'分）':''));
+  toast(subj+' '+n+'問を記録'+(d!==today()?'（'+fmt(d)+'分）':''));
 };
-function lsGet(k){try{return localStorage.getItem(k);}catch(e){return null;}}
-function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
+
+/* ---- 勉強計画のきまり ---- */
+$('rulesBody').innerHTML='<ul class="plist2">'+
+  '<li><b>1/19 模試</b>までに、medu4 全'+MEDU4_TOTAL+'chapter と QB 全6,979問を一周</li>'+
+  '<li>流れは <b>medu4で視聴 → QBで演習</b>。視聴する日と問題を解く日は分ける</li>'+
+  '<li>QBの<b>第118回・第119回</b>は、誤選択肢まで含めて深く理解する</li>'+
+  '<li>循環器のQBは <b>12/6まで</b>に終わらせる</li>'+
+  '<li>公衆衛生は<b>毎晩セット</b>：medu4 約20分（1.5倍速）＋QB16問（最終日だけ11問）。視聴も演習も1/2で完了</li>'+
+  '<li>必修のQBは、ほかが全部終わった後の <b>1/4〜1/18</b> にまとめて（1日91問）</li>'+
+  '<li>1日の上限：QBは<b>120問</b>、medu4本編は原則<b>2chapter</b></li>'+
+  '</ul><div class="hsub" style="margin-top:8px;">11/27時点：medu4 95/173 chapter・QB 残り'+QB_BASE_TOTAL.toLocaleString()+'問</div>';
 
 /* ---- データ一覧 ---- */
 (function(){
@@ -1271,66 +1176,10 @@ function lsSet(k,v){try{localStorage.setItem(k,v);}catch(e){}}
     QB_SUBJECTS.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+
     '<tr class="tot"><td>合計</td><td>'+sum(QB_SUBJECTS,1).toLocaleString()+'</td><td>'+sum(QB_SUBJECTS,2).toLocaleString()+'</td></tr></table>'+
     '<div class="tl">medu4（chapter数／コマ数）</div><table class="ref"><tr><th>科目</th><th>chapter</th><th>コマ</th></tr>'+
-    MEDU4.map(r=>'<tr><td>'+r[0]+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+
+    MEDU4.map(r=>'<tr><td>'+m4Name(r[0])+'</td><td>'+r[1]+'</td><td>'+r[2]+'</td></tr>').join('')+
     '<tr class="tot"><td>合計</td><td>'+sum(MEDU4,1)+'</td><td>'+sum(MEDU4,2)+'</td></tr></table>';
 })();
 $('buildLine').textContent='build '+((document.querySelector('meta[name=app-build]')||{}).content||'');
-
-/* ============================================================
-   究極MAP（見たら「見た」）
-   ============================================================ */
-const UMAP=[["腎","29:06"],["内分泌代謝","49:05"],["血液","28:15"],["免疫","18:33"],["感染症","30:32"],["呼吸器","33:43"],["循環器","43:31"],["消化管","28:06"],["肝胆膵","30:34"],["神経","39:07"],["産婦人科","1:03:09"],["小児科","22:59"],["加齢老年学","12:21"],["整形外科","18:05"],["眼科","16:56"],["耳鼻咽喉科","15:41"],["泌尿器科","17:20"],["精神科","27:40"],["皮膚科","20:38"],["放射線科","11:16"],["救急","24:50"],["中毒麻酔","13:01"],["公衆衛生","1:26:18"],["必修総論","20:46"]];
-let umapRows=[],umapMsg='';
-async function loadUmap(){
-  umapRows=[];umapMsg='';
-  if(!sbQ||!qUser)return;
-  try{
-    const {data,error}=await withTimeout(sbQ.from('umap_views').select('id,umap_no,viewed_on').order('id'),8000,'究極MAPの読み込み');
-    if(error)throw error;umapRows=data||[];
-  }catch(e){const m=String((e&&e.message)||e);umapMsg=/schema cache|does not exist|Could not find/i.test(m)?'究極MAP用の表がまだ作られていません。':'究極MAPの読み込みでエラー：'+m;console.warn('umap',e);}
-}
-const UMAP_FROM='2026-11-04';
-function renderUmap(){
-  const cnt={},pre={},last={};
-  umapRows.forEach(r=>{
-    const d=String(r.viewed_on).slice(0,10);
-    if(d>=UMAP_FROM){cnt[r.umap_no]=(cnt[r.umap_no]||0)+1;last[r.umap_no]=d;}else pre[r.umap_no]=true;
-  });
-  const since=umapRows.filter(r=>String(r.viewed_on).slice(0,10)>=UMAP_FROM).length;
-  const seen=UMAP.filter((_,i)=>cnt[i+1]).length;
-  $('umapSum').textContent=qUser&&!umapMsg?'のべ'+since+'回・'+seen+'/24本':'';
-  const body=$('umapBody');
-  if(!qUser){body.innerHTML='<div class="empty">ログインすると「見た」を記録できます。</div>';return;}
-  if(umapMsg){body.innerHTML='<div class="empty" style="color:var(--alert)">'+esc(umapMsg)+'</div>';return;}
-  body.innerHTML='<div class="hsub" style="margin-bottom:4px;">数字は 11/4から見た回数。それより前に見た分は「前に視聴済み」と出ます。</div>'+UMAP.map((u,i)=>{
-    const n=i+1,c=cnt[n]||0,any=c||pre[n];
-    const info=u[1]+(pre[n]?'・前に視聴済み':'')+(c?'・最後 '+fmt(last[n]):'');
-    return '<div class="urow"><span class="un">'+pad(n)+'</span><div class="ut">'+esc(u[0])+'<small>'+info+'</small></div>'+
-      '<button class="ucnt'+(c?' on':'')+'" data-undo="'+n+'"'+(any?'':' disabled')+'>'+(c?'✓ '+c+'回':'0回')+'</button>'+
-      '<button class="useen" data-seen="'+n+'">見た</button></div>';
-  }).join('')+'<div class="hsub" style="margin-top:10px;">回数のところを押すと、最後の1回を取り消せます。</div>';
-}
-$('umapBody').addEventListener('click',async e=>{
-  if(!qUser)return;
-  const s=e.target.closest('[data-seen]');
-  if(s){
-    const n=+s.dataset.seen;s.disabled=true;
-    const {error}=await sbQ.from('umap_views').insert({umap_no:n,viewed_on:today()});
-    s.disabled=false;
-    if(error){toast('記録できませんでした：'+error.message);return;}
-    await loadUmap();renderUmap();toast('Umap'+pad(n)+' '+UMAP[n-1][0]+' 見た ✓');
-    return;
-  }
-  const u=e.target.closest('[data-undo]');
-  if(u){
-    const n=+u.dataset.undo,mine=umapRows.filter(r=>r.umap_no===n);if(!mine.length)return;
-    if(!confirm('Umap'+pad(n)+' '+UMAP[n-1][0]+' の「見た」を1回取り消す？'))return;
-    const {error}=await sbQ.from('umap_views').delete().eq('id',mine[mine.length-1].id);
-    if(error){toast('取り消せませんでした：'+error.message);return;}
-    await loadUmap();renderUmap();toast('1回取り消しました');
-  }
-});
-
 
 /* ============================================================
    画面切り替え・ログイン
@@ -1369,25 +1218,24 @@ $('loSub').onclick=async()=>{
   if(cErr){cardErr=cErr;setOralLoginMsg();}
   if(qOK&&!cOK&&cErr){
     msg.textContent='';$('loModal').classList.remove('show');$('loPass').value='';
-    await loadQB();renderHome();
+    await loadAll();renderHome();
     alert('QBの記録にはログインできましたが、口頭試問カードにはログインできませんでした。\n\n'+cardErrText(cErr));
     return;
   }
   if(qOK||cOK){
     $('loModal').classList.remove('show');msg.textContent='';
     $('loPass').value='';
-    await loadQB();renderHome();
+    await loadAll();renderHome();
     toast('ログインしました');
   }else msg.textContent='ログインできませんでした：'+(qErr||cErr||'不明なエラー');
 };
 $('refreshBtn').onclick=async()=>{
   const b=$('refreshBtn');b.disabled=true;b.textContent='⏳';
-  try{await loadQB();renderHome();if(cUser){await cLoadAll();cRenderAll();}toast('最新にしたで ✅');}
+  try{await loadAll();renderHome();if(cUser){await cLoadAll();cRenderAll();}toast('最新にしたで ✅');}
   catch(e){toast('更新でエラー：'+((e&&e.message)||e));}
   finally{b.disabled=false;b.textContent='🔄';}
 };
 $('loPass').addEventListener('keydown',e=>{if(e.key==='Enter')$('loSub').click();});
-
 
 /* ============================================================
    口頭試問
@@ -2014,11 +1862,11 @@ $('manBtn').onclick=async()=>{
    ============================================================ */
 (async function init(){
   renderHome();
-  if(!sbQ){return;}
+  if(!sbQ)return;
   try{const {data}=await withTimeout(sbQ.auth.getSession(),8000,'ログイン状態の確認');qUser=(data&&data.session&&data.session.user)||null;}catch(e){showErr('ログイン確認',e);}
   try{sbQ.auth.onAuthStateChange((ev,s)=>{qUser=(s&&s.user)||null;});}catch(e){}
   try{const {data}=await withTimeout(sbC.auth.getSession(),8000,'カードDBのログイン確認');if(data&&data.session&&data.session.user)await onCardLogin(data.session.user);}catch(e){console.warn('card session',e);cardErr=(e&&e.message)||String(e);setOralLoginMsg();}
-  await loadQB();
+  await loadAll();
   renderHome();
 })();
 </script>
