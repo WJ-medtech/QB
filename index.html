@@ -144,7 +144,8 @@ b.ahead{color:var(--vid);} b.behind{color:var(--qb);}
 /* 日々の計画 */
 .sched{display:flex;gap:10px;align-items:flex-start;padding:9px 6px;border-top:1px solid var(--line);cursor:pointer;}
 .sched:first-child{border-top:none;}
-.sched .sd{width:66px;flex:none;font-size:12.5px;font-weight:800;font-variant-numeric:tabular-nums;}
+.sched .sd{width:66px;flex:none;font-size:13px;font-weight:800;font-variant-numeric:tabular-nums;}
+.sched .sd small{display:block;font-size:11px;color:var(--soft);font-weight:600;}
 .sched .sn{flex:1;min-width:0;font-size:12.5px;line-height:1.6;}
 .sched .sn .dnote{font-size:11.5px;}
 .sched .sh{font-size:12px;color:var(--soft);white-space:nowrap;font-variant-numeric:tabular-nums;text-align:right;}
@@ -319,7 +320,6 @@ textarea.fld{min-height:100px;resize:vertical;}
   <div>
     <div class="hdate" id="hDate">--</div>
     <div class="hsub" id="hSub"></div>
-    <div class="hnote" id="hNote"></div>
   </div>
   <div class="hbtns">
     <button class="pillbtn" id="refreshBtn">🔄</button>
@@ -352,8 +352,6 @@ textarea.fld{min-height:100px;resize:vertical;}
     <div class="plist" id="mPlan"></div>
   </div>
 
-  <div class="sect"><span>計画との比較</span></div>
-  <div class="card" id="progCard"></div>
 
   <button class="bigbtn" id="openOral">
     <div><div class="t">口頭試問</div><div class="s" id="oralSub">作成・1周目・2周目の進み具合をみる</div></div>
@@ -375,7 +373,7 @@ textarea.fld{min-height:100px;resize:vertical;}
     <div class="fbody" id="m4Body"></div>
   </div>
 
-  <div class="sect"><span>QBの毎日の記録（10/12〜）</span></div>
+  <div class="sect"><span>QBの毎日の記録（Day1＝11/27〜）</span></div>
   <div class="stats" id="qbStats"></div>
   <div class="card">
     <div class="calnav">
@@ -386,11 +384,6 @@ textarea.fld{min-height:100px;resize:vertical;}
     <div class="cal" id="calGrid"></div>
     <div class="legend" id="calLegend"></div>
     <div class="daydetail" id="dayDetail"></div>
-  </div>
-
-  <div class="fold">
-    <h2><span>勉強計画のきまり</span><button data-fold="rulesBody">ひらく</button></h2>
-    <div class="fbody" id="rulesBody"></div>
   </div>
 
   <div class="fold">
@@ -613,7 +606,7 @@ let cUser=null;   // 口頭試問カード用DBにログインしている人
 /* ============================================================
    教材
    ============================================================ */
-const START='2026-10-12', PLAN_START='2026-11-27', PLAN_END='2027-01-18', EXAM='2027-01-19';
+const START='2026-11-27', PLAN_START='2026-11-27', PLAN_END='2027-01-18', EXAM='2027-01-19';
 const QB_SUBJECTS=[["消化管",291,112],["肝胆膵",195,68],["循環器",378,131],["内分泌",298,116],["腎",186,87],["免疫",157,77],["血液",202,81],["感染症",239,123],["呼吸器",295,131],["神経",361,158],["中毒",63,30],["救急",136,85],["麻酔",32,10],["総論",147,75],["小児",423,184],["婦人",204,79],["産",337,107],["眼",151,73],["耳鼻",151,74],["整形",152,78],["精神",205,85],["皮膚",150,86],["泌尿器",150,65],["放射線",53,26],["公衆衛生",605,322],["必修",1418,754]];
 const MEDU4=[["腎",5,7],["内分泌",8,12],["血液",9,10],["免疫",5,7],["感染症",7,9],["呼吸器",9,12],["循環器",8,14],["消化管",6,9],["肝胆膵",5,8],["神経",12,15],["産婦人科",12,15],["小児",13,16],["加齢老年学",4,4],["整形",5,7],["眼",6,7],["耳鼻",6,7],["泌尿器",6,6],["精神",9,6],["皮膚",9,6],["放射線",3,3],["救急",5,7],["中毒麻酔",5,4],["公衆衛生",16,17]];
 const MEDU4_TOTAL=MEDU4.reduce((a,r)=>a+r[1],0);
@@ -668,6 +661,7 @@ day('2027-01-03',[['加齢老年学',2]],[['感染症',62],['小児',42,'小児�
 for(let d='2027-01-04';d<='2027-01-17';d=addDays(d,1))day(d,[],[['必修',91]]);
 day('2027-01-18',[],[['必修',92]],'必修 完了＝QB全6,979問の一周 完了 🎉');
 const PLAN_DAYS=Object.keys(PLAN).sort();
+const dayNo=d=>daysBetween(PLAN_START,d)+1; /* 11/27＝Day1 */
 /* 公衆衛生は毎晩セット：medu4 約20分（1.5倍速）＋QB16問。medu4も1/2で見おわる */
 const KO_M4='公衆衛生', KO_TO='2027-01-02';
 const KO_NIGHTS=daysBetween(PLAN_START,KO_TO)+1;
@@ -695,7 +689,7 @@ M4_LAST[KO_M4]=KO_TO;
 /* ============================================================
    状態
    ============================================================ */
-let qbRows=[], qbMsg='', m4Done={}, myNotes={}, mineMsg='';
+let qbRows=[], qbMsg='', m4Done={}, mineMsg='';
 let calMonth=null, selDay=null, showPast=false, m4SetupMode=null;
 
 /* ---- QB ---- */
@@ -787,18 +781,13 @@ async function loadQB(){
   }
 }
 async function loadMine(){
-  m4Done={};myNotes={};mineMsg='';
+  m4Done={};mineMsg='';
   if(!sbQ||!qUser)return;
   try{
     const {data,error}=await withTimeout(sbQ.from('medu4_done').select('subject,koma,done_on'),10000,'medu4の読み込み');
     if(error)throw error;
     (data||[]).forEach(r=>{m4Done[r.subject+'|'+r.koma]=String(r.done_on).slice(0,10);});
   }catch(e){mineMsg='medu4の記録の読み込みでエラー：'+String((e&&e.message)||e);console.warn('loadMine',e);}
-  /* 予定メモ（自分だけ見える）は、あれば上に小さく出すだけ */
-  try{
-    const {data,error}=await withTimeout(sbQ.from('my_days').select('day,note'),8000,'予定メモ');
-    if(!error)(data||[]).forEach(r=>{if(r.note)myNotes[String(r.day).slice(0,10)]=r.note;});
-  }catch(e){}
 }
 async function loadAll(){await loadQB();await loadMine();}
 
@@ -809,8 +798,7 @@ function renderHome(){
   const t=today();
   $('hDate').innerHTML=(+t.slice(5,7))+'/'+(+t.slice(8))+'<small>'+wdOf(t)+'</small>';
   const left=daysBetween(t,EXAM);
-  $('hSub').textContent=left>0?'模試 1/19まであと'+left+'日':(left===0?'今日は模試本番 💪':'');
-  $('hNote').textContent=qUser&&myNotes[t]?'🔒 '+myNotes[t]:'';
+  $('hSub').textContent=(t>=PLAN_START&&t<EXAM?'Day '+dayNo(t)+'・':'')+(left>0?'模試 1/19まであと'+left+'日':(left===0?'今日は模試本番 💪':''));
   const vb=$('viewerBanner');
   if(!qUser){vb.style.display='block';vb.textContent='ログインしていません。WJのQBの記録と計画を表示中です（閲覧のみ）。自分の記録をつけるには右上の🔑からログイン。';}
   else vb.style.display='none';
@@ -825,7 +813,6 @@ function renderHome(){
   const dm=dayMap();
   renderQBToday(dm,t);
   renderM4Today(t);
-  renderProgress(t);
   renderPlanList(dm,t);
   renderQbRem(t);
   renderM4();
@@ -935,42 +922,20 @@ $('m4Card').addEventListener('click',async e=>{
   }
 });
 
-/* ---- 計画との比較 ---- */
-function renderProgress(t){
-  const pg=(name,small,done,total,unit,pace,cls)=>{
-    done=Math.min(done,total);
-    return '<div class="pg"><div class="ph"><span>'+esc(name)+'</span><span>'+done.toLocaleString()+' / '+total.toLocaleString()+unit+'</span></div>'+
-      '<div class="bar '+(cls||'')+(done>=total?' done':'')+'"><i style="width:'+Math.round(done/Math.max(1,total)*100)+'%"></i></div>'+
-      '<div class="pn">'+small+'・'+(done>=total?'<b class="ahead">おわり ✓</b>':pace)+'</div></div>';
-  };
-  const inPlan=t>=PLAN_START&&t<=PLAN_END;
-  const qp=subs=>inPlan?paceHtml(qbPace(subs,t),'問'):'';
-  let h='';
-  h+=pg('QB ぜんぶ','11/27の残り '+QB_BASE_TOTAL.toLocaleString()+'問 → 1/18に一周',sumOf(QB_ALL,qbDone,END),QB_BASE_TOTAL,'問',qp(QB_ALL));
-  const nonT=sumOf(QB_NON,(s)=>QB_BASE[s]);
-  h+=pg('QB 必修以外','1/3まで',sumOf(QB_NON,qbDone,END),nonT,'問',qp(QB_NON));
-  h+=pg('QB 必修','1/4〜1/18（1日91問）',qbDone('必修',END),QB_BASE['必修'],'問',t<'2027-01-04'?'1/4から':qp(QB_HISSU));
-  if(qUser){
-    const md=m4Count();
-    h+=pg('medu4 本編','1/3に全'+MEDU4_TOTAL+'chapter（公衆衛生は毎晩）',md,MEDU4_TOTAL,'ch',md===0?'これまでの分の〇をつけるとスタート':(inPlan?paceHtml(m4Pace(t),'ch'):''),'kt');
-  }else h+='<div class="hsub" style="margin-top:8px;">medu4の進み具合は、ログインすると表示されます。</div>';
-  $('progCard').innerHTML=h;
-}
-
 /* ---- 日々の計画 ---- */
 function renderPlanList(dm,t){
   const days=PLAN_DAYS.concat([EXAM]).filter(d=>showPast||d>=t);
   const past=PLAN_DAYS.filter(d=>d<t).length;
   let h=past?'<button class="btn ghost small" id="togglePast" style="margin-bottom:8px;">'+(showPast?'終わった日をかくす':'終わった日も見る（'+past+'日）')+'</button>':'';
   h+=days.map(d=>{
-    if(d===EXAM)return '<div class="sched exam'+(d===t?' now':'')+'" data-day="'+d+'"><span class="sd">'+fmt(d)+'（'+wdOf(d)+'）</span><span class="sn">模試本番 💪</span><span class="sh"></span></div>';
+    if(d===EXAM)return '<div class="sched exam'+(d===t?' now':'')+'" data-day="'+d+'"><span class="sd">Day '+dayNo(d)+'<small>'+fmt(d)+'（'+wdOf(d)+'）</small></span><span class="sn">模試本番 💪</span><span class="sh"></span></div>';
     const p=PLAN[d],g=qbGoal(d);
     let sh=g+'問',cls='';
     if(d<t){
       const okQ=(dm[d]||0)>=g,okM=!qUser||(p.m.every(it=>m4ItemState(it,d).done)&&(!isKoNight(d)||koOk(d)));
       sh=okQ&&okM?'✓':'△';cls=okQ&&okM?' ok':' ng';
     }
-    return '<div class="sched'+(d===t?' now':'')+(d<t?' past':'')+'" data-day="'+d+'"><span class="sd">'+fmt(d)+'（'+wdOf(d)+'）</span><span class="sn">'+
+    return '<div class="sched'+(d===t?' now':'')+(d<t?' past':'')+'" data-day="'+d+'"><span class="sd">Day '+dayNo(d)+'<small>'+fmt(d)+'（'+wdOf(d)+'）</small></span><span class="sn">'+
       '📺 '+mLine(p,d)+'<br>'+
       '✏️ '+esc(p.q.map(qText).join('・'))+(p.note?'<div class="dnote">🎯 '+esc(p.note)+'</div>':'')+'</span><span class="sh'+cls+'">'+sh+'</span></div>';
   }).join('');
@@ -983,26 +948,28 @@ $('planBody').addEventListener('click',e=>{
   $('calGrid').scrollIntoView({behavior:'smooth',block:'center'});
 });
 
-/* ---- QB 科目ごとの残り ---- */
+/* ---- QB 科目ごとの残り（分母＝その科目の全問題数） ---- */
 function renderQbRem(t){
-  const subs=QB_ALL.slice().sort((a,b)=>QB_LAST[a]<QB_LAST[b]?-1:QB_LAST[a]>QB_LAST[b]?1:0);
+  const ALL_N=QB_SUBJECTS.reduce((a,r)=>a+r[1],0);
+  const last=s=>QB_LAST[s]||'';
+  const subs=QB_SUBJECTS.map(r=>r[0]).sort((a,b)=>last(a)<last(b)?-1:last(a)>last(b)?1:0);
   const inPlan=t>=PLAN_START&&t<=PLAN_END;
+  let leftAll=0;
   const rows=subs.map(s=>{
-    const base=QB_BASE[s],done=qbDone(s,END),left=base-done;
+    const total=QB_SUBJECTS.find(r=>r[0]===s)[1],base=QB_BASE[s]||0,left=Math.max(0,base-qbDone(s,END));
+    leftAll+=left;
     let st='';
     if(left<=0)st='<span class="fin">✓</span>';
     else if(inPlan){
-      const pi=paceInfo(qbPlanned(s,t),qbPlanned(s,addDays(t,1)),done);
+      const pi=paceInfo(qbPlanned(s,t),qbPlanned(s,addDays(t,1)),qbDone(s,END));
       st=pi.behind?'<span class="lag">遅れ'+pi.behind+'</span>':(pi.todayLeft?'今日'+pi.todayLeft:(pi.ahead?'<span class="fin">+'+pi.ahead+'</span>':'—'));
     }
-    return '<tr><td>'+esc(s)+'</td><td'+(left<=0?' class="fin"':'')+'>'+(left<=0?'0':left)+'<small style="color:var(--faint)"> /'+base+'</small></td><td>'+fmt(QB_LAST[s])+'</td><td>'+st+'</td></tr>';
+    return '<tr><td>'+esc(s)+'</td><td'+(left<=0?' class="fin"':'')+'>'+left+'<small style="color:var(--faint)"> / '+total+'</small></td><td>'+(QB_LAST[s]?fmt(QB_LAST[s]):'—')+'</td><td>'+st+'</td></tr>';
   });
-  const done=sumOf(QB_ALL,qbDone,END);
-  $('qbSum').textContent='残り '+(QB_BASE_TOTAL-done).toLocaleString()+'問';
-  $('qbRemBody').innerHTML='<div class="hsub" style="margin-bottom:6px;line-height:1.6;">11/27時点の残り（計画の合計）から、11/27以降に記録した分を引いた数。終わる日が早い順。<br>※小児は実際の残り347問で計算（計画はカテゴリ総数で配分しているので合計が76問多い）。</div>'+
-    '<table class="ref"><tr><th>科目</th><th>残り</th><th>終わる日</th><th>状況</th></tr>'+rows.join('')+
-    '<tr class="tot"><td>合計</td><td>'+(QB_BASE_TOTAL-done).toLocaleString()+'</td><td>1/18</td><td></td></tr></table>'+
-    '<div class="hsub" style="margin-top:8px;">消化管・免疫・血液は、計画の時点でもう終わっている科目です。</div>';
+  $('qbSum').textContent='残り '+leftAll.toLocaleString()+' / '+ALL_N.toLocaleString()+'問';
+  $('qbRemBody').innerHTML='<div class="hsub" style="margin-bottom:6px;line-height:1.6;">残り ／ その科目の全問題数。終わる日が早い順（消化管・免疫・血液はもう完了）。</div>'+
+    '<table class="ref"><tr><th>科目</th><th>残り / 全問</th><th>終わる日</th><th>状況</th></tr>'+rows.join('')+
+    '<tr class="tot"><td>合計</td><td>'+leftAll.toLocaleString()+'<small> / '+ALL_N.toLocaleString()+'</small></td><td>1/18</td><td></td></tr></table>';
 }
 
 /* ---- medu4（chapterに〇） ---- */
@@ -1047,10 +1014,10 @@ function renderStats(dm,t){
   const sm=s=>'<small style="font-size:12px;color:var(--soft)">'+s+'</small>';
   $('qbStats').innerHTML=
     '<div class="stat"><div class="k">累計</div><div class="v">'+total.toLocaleString()+sm('問')+'</div></div>'+
-    '<div class="stat"><div class="k">計画達成（11/27〜）</div><div class="v">'+okDays+sm('/'+goalDays+'日')+'</div></div>'+
+    '<div class="stat"><div class="k">計画達成</div><div class="v">'+okDays+sm('/'+goalDays+'日')+'</div></div>'+
     '<div class="stat"><div class="k">連続達成</div><div class="v">'+streak+sm('日')+'</div></div>';
 }
-const CAL_MONTHS=['2026-10','2026-11','2026-12','2027-01'];
+const CAL_MONTHS=['2026-11','2026-12','2027-01'];
 function renderCal(dm,t){
   if(!calMonth){const tm=t.slice(0,7);calMonth=CAL_MONTHS.includes(tm)?tm:(t<START?CAL_MONTHS[0]:CAL_MONTHS[CAL_MONTHS.length-1]);}
   const idx=CAL_MONTHS.indexOf(calMonth);
@@ -1079,7 +1046,7 @@ function renderCal(dm,t){
 }
 function renderDayDetail(dm,t){
   const d=selDay||t,p=PLAN[d],g=qbGoal(d);
-  let h='<h4>'+fmt(d)+'（'+wdOf(d)+'）'+(d<=t?'　'+(dm[d]||0)+'問'+(g?'<span style="color:var(--soft);font-weight:600;"> / 計画 '+g+'</span>':''):'')+'</h4>';
+  let h='<h4>'+(d>=PLAN_START?'Day '+dayNo(d)+'　':'')+fmt(d)+'（'+wdOf(d)+'）'+(d<=t?'　'+(dm[d]||0)+'問'+(g?'<span style="color:var(--soft);font-weight:600;"> / 計画 '+g+'</span>':''):'')+'</h4>';
   if(d===EXAM)h+='<div class="dplan" style="color:var(--kt);font-weight:800;">模試本番 💪</div>';
   if(p)h+='<div class="dplan"><div class="dl">計画</div>📺 '+mLine(p,d)+'<br>✏️ '+esc(p.q.map(qText).join('・'))+'（計'+g+'問）'+(p.note?'<div class="dnote">🎯 '+esc(p.note)+'</div>':'')+'</div>';
   if(d<=t){
@@ -1156,17 +1123,6 @@ $('recGo').onclick=async()=>{
   await loadQB();renderHome();
   toast(subj+' '+n+'問を記録'+(d!==today()?'（'+fmt(d)+'分）':''));
 };
-
-/* ---- 勉強計画のきまり ---- */
-$('rulesBody').innerHTML='<ul class="plist2">'+
-  '<li><b>1/19 模試</b>までに、medu4 全'+MEDU4_TOTAL+'chapter と QB 全6,979問を一周</li>'+
-  '<li>流れは <b>medu4で視聴 → QBで演習</b>。視聴する日と問題を解く日は分ける</li>'+
-  '<li>QBの<b>第118回・第119回</b>は、誤選択肢まで含めて深く理解する</li>'+
-  '<li>循環器のQBは <b>12/6まで</b>に終わらせる</li>'+
-  '<li>公衆衛生は<b>毎晩セット</b>：medu4 約20分（1.5倍速）＋QB16問（最終日だけ11問）。視聴も演習も1/2で完了</li>'+
-  '<li>必修のQBは、ほかが全部終わった後の <b>1/4〜1/18</b> にまとめて（1日91問）</li>'+
-  '<li>1日の上限：QBは<b>120問</b>、medu4本編は原則<b>2chapter</b></li>'+
-  '</ul><div class="hsub" style="margin-top:8px;">11/27時点：medu4 95/173 chapter・QB 残り'+QB_BASE_TOTAL.toLocaleString()+'問</div>';
 
 /* ---- データ一覧 ---- */
 (function(){
