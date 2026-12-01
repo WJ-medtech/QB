@@ -708,7 +708,6 @@ function paceInfo(planBefore,planThrough,doneNow){
   return {behind,todayLeft,ahead};
 }
 function paceHtml(pi,unit){
-  if(pi.behind>0)return '<b class="behind">きのうまでの遅れ '+pi.behind+unit+'</b>'+(pi.todayLeft?'＋今日の分 '+pi.todayLeft+unit:'');
   if(pi.todayLeft>0)return '今日の分 あと'+pi.todayLeft+unit;
   return '<b class="ahead">計画どおり ✓'+(pi.ahead?'（+'+pi.ahead+unit+' 先取り）':'')+'</b>';
 }
@@ -963,7 +962,7 @@ function renderQbRem(t){
     if(left<=0)st='<span class="fin">✓</span>';
     else if(inPlan){
       const pi=paceInfo(qbPlanned(s,t),qbPlanned(s,addDays(t,1)),qbDone(s,END));
-      st=pi.behind?'<span class="lag">遅れ'+pi.behind+'</span>':(pi.todayLeft?'今日'+pi.todayLeft:(pi.ahead?'<span class="fin">+'+pi.ahead+'</span>':'—'));
+      st=(pi.todayLeft?'今日'+pi.todayLeft:(pi.ahead?'<span class="fin">+'+pi.ahead+'</span>':'—'));
     }
     return '<tr><td>'+esc(s)+'</td><td'+(left<=0?' class="fin"':'')+'>'+left+'<small style="color:var(--faint)"> / '+total+'</small></td><td>'+(QB_LAST[s]?fmt(QB_LAST[s]):'—')+'</td><td>'+st+'</td></tr>';
   });
