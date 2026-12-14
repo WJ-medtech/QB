@@ -112,9 +112,6 @@ b.ahead{color:var(--vid);} b.behind{color:var(--qb);}
 .cell b{font-size:12px;font-weight:700;opacity:.8;}
 .cell span{font-size:15px;font-weight:800;line-height:1;font-variant-numeric:tabular-nums;}
 .cell.out{opacity:.25;pointer-events:none;}
-.cell.ok{background:var(--vid-dim);border-color:rgba(94,224,140,.55);color:var(--vid);}
-.cell.part{background:var(--qb-dim);border-color:rgba(247,196,76,.5);color:var(--qb);}
-.cell.miss{background:var(--alert-dim);border-color:rgba(255,122,107,.45);color:var(--alert);}
 .cell.exam{border-color:var(--kt);color:var(--kt);}
 .cell.today{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--text);}
 .cell.sel{outline:2px solid var(--kt);outline-offset:1px;}
@@ -1027,7 +1024,6 @@ function renderCal(dm,t){
     let cls='cell';
     if(d<START||d>EXAM)cls+=' out';
     else if(d===EXAM)cls+=' exam';
-    else if(d<=t){if(g>0){if(n>=g)cls+=' ok';else if(n>0)cls+=' part';else if(d<t)cls+=' miss';}else if(n>0)cls+=' ok';}
     if(d===t)cls+=' today';
     if(d===selDay)cls+=' sel';
     let lab=d<START?'':(d>t&&n===0?'':n);
@@ -1036,7 +1032,7 @@ function renderCal(dm,t){
   }
   $('calGrid').innerHTML=h;
   $('calTitle').innerHTML=y+'年'+m+'月<small>この月 '+monthTotal.toLocaleString()+'問</small>';
-  $('calLegend').innerHTML='<span><i style="background:var(--vid)"></i>計画達成</span><span><i style="background:var(--qb)"></i>途中</span><span><i style="background:var(--alert)"></i>0問</span><span>日付を押すとその日の計画</span>';
+  $('calLegend').innerHTML='<span>日付を押すとその日の計画</span>';
 }
 function renderDayDetail(dm,t){
   const d=selDay||t,p=PLAN[d],g=qbGoal(d);
