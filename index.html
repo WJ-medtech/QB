@@ -854,7 +854,7 @@ function renderQBToday(dm,t){
       return '<div class="task"><div class="tt"><div class="tname">'+esc(x.s)+(x.labs.length?'<small>'+esc(x.labs.join('・'))+'</small>':'')+'</div>'+
         '<span class="tval'+(fin?' done':'')+'">'+done+' / '+x.n+(fin?' ✓':'')+'</span>'+
         (qUser?'<button class="tbtn '+(fin?'ghost':'qbb')+'" data-rq="'+esc(x.s)+'|'+rem+'">記録</button>':'')+'</div></div>';
-    }).join('')+'<div class="tip">📌 第118回・第119回の問題は、誤選択肢まで深く理解する</div>';
+    }).join('');
   }
   $('qPlan').innerHTML=h;
   $('openRec').textContent=qUser?'ほかの科目を記録する':'ログインして記録する';
