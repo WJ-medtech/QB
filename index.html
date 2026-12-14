@@ -374,7 +374,6 @@ textarea.fld{min-height:100px;resize:vertical;}
   </div>
 
   <div class="sect"><span>QBの毎日の記録（Day1＝11/27〜）</span></div>
-  <div class="stats" id="qbStats"></div>
   <div class="card">
     <div class="calnav">
       <button id="calPrev" aria-label="前の月">◀</button>
@@ -828,7 +827,6 @@ function renderHome(){
   renderPlanList(dm,t);
   renderQbRem(t);
   renderM4();
-  renderStats(dm,t);
   renderCal(dm,t);
   renderDayDetail(dm,t);
   renderOralSub();
@@ -1013,22 +1011,6 @@ $('m4Body').addEventListener('click',async e=>{
 });
 
 /* ---- 統計・カレンダー ---- */
-function renderStats(dm,t){
-  const total=Object.keys(dm).filter(d=>d>=START).reduce((a,d)=>a+dm[d],0);
-  let goalDays=0,okDays=0,streak=0;
-  const ok=d=>qbGoal(d)>0&&(dm[d]||0)>=qbGoal(d);
-  for(let d=PLAN_START;d<=t&&d<=PLAN_END;d=addDays(d,1)){
-    if(qbGoal(d)>0&&(d<t||ok(d))){goalDays++;if(ok(d))okDays++;}
-  }
-  let d=t>PLAN_END?PLAN_END:t;
-  if(!ok(d))d=addDays(d,-1);
-  while(d>=PLAN_START){if(ok(d))streak++;else if(qbGoal(d)>0)break;d=addDays(d,-1);}
-  const sm=s=>'<small style="font-size:12px;color:var(--soft)">'+s+'</small>';
-  $('qbStats').innerHTML=
-    '<div class="stat"><div class="k">累計</div><div class="v">'+total.toLocaleString()+sm('問')+'</div></div>'+
-    '<div class="stat"><div class="k">計画達成</div><div class="v">'+okDays+sm('/'+goalDays+'日')+'</div></div>'+
-    '<div class="stat"><div class="k">連続達成</div><div class="v">'+streak+sm('日')+'</div></div>';
-}
 const CAL_MONTHS=['2026-11','2026-12','2027-01'];
 function renderCal(dm,t){
   if(!calMonth){const tm=t.slice(0,7);calMonth=CAL_MONTHS.includes(tm)?tm:(t<START?CAL_MONTHS[0]:CAL_MONTHS[CAL_MONTHS.length-1]);}
