@@ -790,9 +790,11 @@ async function loadQB(){
 }
 async function loadMine(){
   m4Done={};mineMsg='';
-  if(!sbQ||!qUser)return;
+  if(!sbQ)return;
   try{
-    const {data,error}=await withTimeout(sbQ.from('medu4_done').select('subject,koma,done_on'),10000,'medu4の読み込み');
+    const {data,error}=qUser
+      ?await withTimeout(sbQ.from('medu4_done').select('subject,koma,done_on'),10000,'medu4の読み込み')
+      :await withTimeout(sbQ.rpc('public_medu4'),10000,'medu4の読み込み');
     if(error)throw error;
     (data||[]).forEach(r=>{m4Done[r.subject+'|'+r.koma]=String(r.done_on).slice(0,10);});
   }catch(e){mineMsg='medu4の記録の読み込みでエラー：'+String((e&&e.message)||e);console.warn('loadMine',e);}
@@ -808,7 +810,7 @@ function renderHome(){
   const left=daysBetween(t,EXAM);
   $('hSub').textContent=(t>=PLAN_START&&t<EXAM?'Day '+dayNo(t)+'・':'')+(left>0?'模試 1/19まであと'+left+'日':(left===0?'今日は模試本番 💪':''));
   const vb=$('viewerBanner');
-  if(!qUser){vb.style.display='block';vb.textContent='ログインしていません。WJのQBの記録と計画を表示中です（閲覧のみ）。自分の記録をつけるには右上の🔑からログイン。';}
+  if(!qUser){vb.style.display='block';vb.textContent='ログインしていません。WJのQB・medu4の記録と計画を表示中です（閲覧のみ）。自分の記録をつけるには右上の🔑からログイン。';}
   else vb.style.display='none';
   $('mineErr').style.display=qUser&&mineMsg?'block':'none';$('mineErr').textContent=mineMsg;
   $('authBtn').textContent=(qUser&&cUser)?'ログアウト':(qUser||cUser)?'🔑 ログイン（半分）':'🔑 ログイン';
@@ -982,10 +984,12 @@ function renderQbRem(t){
 /* ---- medu4（chapterに〇） ---- */
 function renderM4(){
   const done=m4Count();
-  $('m4Sum').textContent=qUser&&!mineMsg?done+'/'+MEDU4_TOTAL+'・残り'+(MEDU4_TOTAL-done):'';
+  $('m4Sum').textContent=!mineMsg?done+'/'+MEDU4_TOTAL+'・残り'+(MEDU4_TOTAL-done):'';
   const body=$('m4Body');
-  if(!qUser){body.innerHTML='<div class="empty">ログインすると〇をつけられます。</div>';return;}
-  const head=m4InSetup()
+  if(!qUser&&mineMsg){body.innerHTML='<div class="empty">medu4の進捗を読み込めませんでした。</div>';return;}
+  const head=!qUser
+    ?'<div class="hsub" style="margin-bottom:6px;line-height:1.6;">WJのmedu4視聴の進捗です（閲覧のみ）。</div>'
+    :m4InSetup()
     ?'<div class="banner" style="margin-top:0;">これまでの分を入れるモード：今日より前に見たchapterに〇をつけてください。ここでつけた〇は「今日見た数」には入りません。<br>いま 見た '+done+'・残り '+(MEDU4_TOTAL-done)+'<button class="tbtn fill" data-m4setup="0" style="display:block;margin-top:8px;">入れおわった</button></div>'
     :'<div class="hsub" style="margin-bottom:6px;line-height:1.6;">番号を押すと〇（今日の分として記録）。もう一度押すと外れます。 <span style="color:var(--kt);cursor:pointer;" data-m4setup="1">これまでの分を入れる・直す</span></div>';
   body.innerHTML=head+MEDU4.map(r=>{
